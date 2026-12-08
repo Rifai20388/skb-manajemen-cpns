@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SKB Manajemen CPNS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7fa;
+        --surface: #ffffff;
+        --surface2: #eaf1f7;
+        --text: #14232e;
+        --dim: #52697c;
+        --border: #d7e2ec;
+        --accent: #0b3c5d;
+        --accent-text: #ffffff;
+        --red: #b3372a;
+        --green: #1e7a4c;
+        --green-bg: #e3f2e9;
+        --amber: #96650a;
+        --amber-bg: #fdf0d5;
+        --red-bg: #fbe9e7;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1620;
+          --surface: #14232e;
+          --surface2: #1b2f3f;
+          --text: #eef4f9;
+          --dim: #9db4c6;
+          --border: #2a4154;
+          --accent: #3d8bc2;
+          --accent-text: #ffffff;
+          --red: #ff8a7a;
+          --green: #5fd598;
+          --green-bg: #14352a;
+          --amber: #f2c14e;
+          --amber-bg: #3a2f14;
+          --red-bg: #3d1f1a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; color: inherit; min-height: 2.75rem; }
+      button:disabled { cursor: default; }
+      summary { min-height: 2.25rem; }
+      .wrap { max-width: 48rem; margin: 0 auto; padding: 0 1rem 4rem; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .dim { color: var(--dim); }
+      .eyebrow { font-size: .875rem; font-weight: 600; color: var(--dim); margin: 0; }
+      h1 { font-size: 1.875rem; line-height: 1.2; font-weight: 800; margin: .25rem 0 0; }
+      h2 { font-size: 1.25rem; font-weight: 800; margin: 0; }
+      .lead { margin: .5rem 0 0; font-size: 1rem; line-height: 1.55; color: var(--dim); }
+      .chips { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: 1rem; }
+      .chip {
+        border-radius: 999px; background: var(--surface2); color: var(--accent);
+        padding: .25rem .625rem; font-size: .75rem; font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) { .chip { color: var(--text); } }
+      .session-stats { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; color: var(--dim); }
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 1.25rem;
+      }
+      .card-accent { border: 2px solid var(--accent); }
+      section.block { margin-top: 2rem; }
+      .row { display: flex; align-items: flex-start; gap: .75rem; }
+      .icon-badge {
+        border-radius: .5rem; background: var(--surface2); color: var(--accent);
+        padding: .5rem; display: inline-flex; flex: none;
+      }
+      .sub { margin: .25rem 0 0; font-size: .875rem; line-height: 1.55; color: var(--dim); }
+      .notice {
+        margin: .75rem 0 0; border-radius: var(--radius); background: var(--amber-bg);
+        padding: .75rem 1rem; font-size: .875rem; line-height: 1.55;
+      }
+      .btn-primary {
+        margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem;
+        border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-text);
+        padding: .875rem 1rem; font-size: 1rem; font-weight: 700;
+      }
+      .btn-row { display: flex; gap: .5rem; margin-top: .75rem; }
+      .btn-choice {
+        flex: 1; display: flex; align-items: center; justify-content: center; gap: .5rem;
+        border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+        padding: .875rem .5rem; font-size: .875rem; font-weight: 700;
+      }
+      .btn-choice svg { color: var(--accent); flex: none; }
+      .materi p { margin: 0 0 .75rem; font-size: .875rem; line-height: 1.6; }
+      .materi p:last-child { margin-bottom: 0; }
+      .history-list { display: grid; gap: .5rem; margin-top: .75rem; }
+      .history-item {
+        display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
+        background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: .75rem 1rem;
+      }
+      .history-score { font-size: 1.25rem; font-weight: 700; }
+      .history-score small { font-size: .875rem; font-weight: 500; color: var(--dim); }
+      .history-meta { flex: 1; min-width: 0; }
+      .history-meta b { display: block; font-size: .875rem; }
+      .history-meta span { display: block; font-size: .75rem; color: var(--dim); margin-top: .125rem; }
+      .empty {
+        margin-top: .75rem; border: 1px dashed var(--border); border-radius: var(--radius);
+        background: var(--surface); padding: 1.25rem 1rem; text-align: center;
+        font-size: .875rem; color: var(--dim); line-height: 1.55;
+      }
+      /* Exam */
+      .exam-head {
+        position: sticky; top: 0; z-index: 10; background: var(--bg);
+        margin: 0 -1rem; padding: .75rem 1rem .75rem;
+        padding-top: max(.75rem, env(safe-area-inset-top, 0px));
+      }
+      .exam-head-row { display: flex; align-items: center; gap: .5rem; }
+      .icon-btn {
+        border: 1px solid var(--border); border-radius: .5rem; background: var(--surface);
+        padding: .5rem; display: inline-flex; min-width: 2.75rem; align-items: center; justify-content: center;
+      }
+      .exam-title { flex: 1; min-width: 0; }
+      .exam-title b { display: block; font-size: .875rem; font-weight: 800; }
+      .exam-title span { display: block; font-size: .75rem; color: var(--dim); margin-top: .125rem; }
+      .timer {
+        display: flex; align-items: center; gap: .375rem; border-radius: .5rem;
+        padding: .5rem .75rem; font-size: 1.125rem; font-weight: 700;
+        background: var(--surface); border: 1px solid var(--border);
+      }
+      .timer.low { background: var(--red-bg); color: var(--red); border-color: transparent; }
+      .progress { margin-top: .75rem; height: .375rem; overflow: hidden; border-radius: 999px; background: var(--surface2); }
+      .progress > div { height: 100%; border-radius: 999px; background: var(--accent); transition: width .2s ease; }
+      .nav-grid {
+        margin-top: .75rem; max-height: 16rem; overflow-y: auto;
+        border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: .75rem;
+      }
+      .nav-group { margin-bottom: .75rem; }
+      .nav-group:last-child { margin-bottom: 0; }
+      .nav-group h3 { margin: 0 0 .375rem; font-size: .75rem; font-weight: 800; letter-spacing: .02em; color: var(--dim); }
+      .nav-nums { display: flex; flex-wrap: wrap; gap: .375rem; }
+      .nav-num {
+        height: 2.25rem; width: 2.25rem; min-height: 2.25rem; border: 0; border-radius: .5rem;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .875rem; font-weight: 700;
+        background: var(--surface2); color: var(--dim);
+      }
+      .nav-num.answered { background: var(--green-bg); color: var(--green); }
+      .nav-num.flagged { background: var(--amber-bg); color: var(--amber); }
+      .nav-num.current { background: var(--accent); color: #fff; }
+      .q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+      .q-tag {
+        border-radius: 999px; background: var(--surface2); color: var(--accent);
+        padding: .25rem .625rem; font-size: .75rem; font-weight: 800;
+      }
+      @media (prefers-color-scheme: dark) { .q-tag { color: var(--text); } }
+      .q-sub { font-size: .75rem; font-weight: 600; color: var(--dim); }
+      .q-count { margin-left: auto; font-size: .875rem; font-weight: 700; color: var(--dim); }
+      .q-text { margin: .75rem 0 0; white-space: pre-line; font-size: 1rem; font-weight: 500; line-height: 1.6; }
+      .opts { display: grid; gap: .5rem; margin-top: 1rem; }
+      .opt {
+        display: flex; align-items: flex-start; gap: .75rem; width: 100%; text-align: left;
+        border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg);
+        padding: .75rem 1rem; font-size: 1rem; line-height: 1.55;
+      }
+      .opt.selected { border-color: var(--accent); background: var(--surface2); }
+      .opt.correct { border-color: var(--green); background: var(--green-bg); }
+      .opt.wrong { border-color: var(--amber); background: var(--amber-bg); }
+      .opt-letter {
+        margin-top: .125rem; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 999px;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .875rem; font-weight: 700;
+        background: var(--surface2); color: var(--dim);
+      }
+      .opt.selected .opt-letter, .opt.correct .opt-letter, .opt.wrong .opt-letter { background: var(--accent); color: #fff; }
+      .opt-text { flex: 1; }
+      .opt-mark { margin-top: .25rem; flex: none; color: var(--green); display: inline-flex; }
+      .opt-score { margin-top: .25rem; flex: none; font-weight: 700; color: var(--amber); font-size: .875rem; }
+      .feedback { margin-top: 1rem; border-radius: var(--radius); padding: .75rem 1rem; }
+      .feedback.ok { background: var(--green-bg); }
+      .feedback.no { background: var(--amber-bg); }
+      .feedback b { font-weight: 800; }
+      .feedback p { margin: .25rem 0 0; font-size: .875rem; line-height: 1.6; }
+      .exam-nav { display: flex; align-items: stretch; gap: .5rem; margin-top: 1rem; }
+      .btn-nav {
+        flex: 1; display: flex; align-items: center; justify-content: center; gap: .25rem;
+        border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+        padding: .75rem .5rem; font-size: .875rem; font-weight: 700;
+      }
+      .btn-nav:disabled { opacity: .4; }
+      .btn-next { border: 0; background: var(--accent); color: var(--accent-text); }
+      .btn-finish { border: 0; background: var(--green); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-finish { color: #0c1620; } }
+      .btn-flag {
+        display: flex; align-items: center; justify-content: center; gap: .375rem;
+        border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+        color: var(--dim); padding: .75rem; font-size: .875rem; font-weight: 700;
+      }
+      .btn-flag.on { border-color: transparent; background: var(--amber-bg); color: var(--amber); }
+      .btn-finish-now {
+        margin-top: .75rem; width: 100%; border: 2px solid var(--green); border-radius: var(--radius);
+        background: transparent; color: var(--green); padding: .75rem 1rem; font-weight: 700;
+      }
+      /* Modal */
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center;
+        background: rgba(0,0,0,.5); padding: 1rem;
+        padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+      .modal {
+        width: 100%; max-width: 28rem; border-radius: var(--radius);
+        background: var(--surface); color: var(--text); padding: 1.25rem;
+      }
+      .modal h2 { font-size: 1.125rem; }
+      .modal p { margin: .5rem 0 0; font-size: .875rem; line-height: 1.6; color: var(--dim); }
+      .modal-actions { display: flex; gap: .5rem; margin-top: 1rem; }
+      .modal-actions button { flex: 1; border: 0; border-radius: var(--radius); padding: .75rem 1rem; font-weight: 700; }
+      .btn-soft { background: var(--surface2); color: var(--text); }
+      .btn-green { background: var(--green); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-green { color: #0c1620; } }
+      .btn-red { background: var(--red); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-red { color: #0c1620; } }
+      /* Result */
+      .result-head { padding-top: 1.5rem; text-align: center; }
+      .result-score { margin-top: .5rem; font-size: 3.75rem; font-weight: 700; line-height: 1; }
+      .result-score small { font-size: 1.5rem; font-weight: 500; color: var(--dim); }
+      .result-note { max-width: 28rem; margin: .75rem auto 0; text-align: center; }
+      .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+      .filter-btn {
+        border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+        color: var(--dim); padding: .5rem .875rem; font-size: .875rem; font-weight: 700;
+      }
+      .filter-btn.on { border-color: transparent; background: var(--accent); color: var(--accent-text); }
+      .review-list { display: grid; gap: .5rem; margin-top: .75rem; }
+      details.review {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: .75rem 1rem;
+      }
+      details.review summary { cursor: pointer; list-style: none; display: flex; align-items: center; }
+      details.review summary::-webkit-details-marker { display: none; }
+      .review-sum { display: flex; align-items: flex-start; gap: .5rem; width: 100%; }
+      .badge {
+        margin-top: .125rem; flex: none; border-radius: .375rem; padding: .125rem .5rem;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .75rem; font-weight: 700;
+      }
+      .badge.ok { background: var(--green-bg); color: var(--green); }
+      .badge.no { background: var(--amber-bg); color: var(--amber); }
+      .badge.empty-b { background: var(--red-bg); color: var(--red); }
+      .review-q { flex: 1; font-size: .875rem; font-weight: 600; line-height: 1.55; }
+      .review-q .dim { font-weight: 600; }
+      .review-opts { display: grid; gap: .375rem; margin-top: .75rem; }
+      .review-opt {
+        display: flex; align-items: flex-start; gap: .5rem; border-radius: .5rem;
+        padding: .5rem .75rem; font-size: .875rem; line-height: 1.55;
+        background: var(--bg); color: var(--dim);
+      }
+      .review-opt.is-ans { background: var(--green-bg); color: var(--text); font-weight: 600; }
+      .review-opt.is-mine { background: var(--amber-bg); color: var(--text); }
+      .review-opt .letter { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; white-space: nowrap; }
+      .review-opt .mine { font-size: .75rem; font-weight: 800; white-space: nowrap; }
+      .review-opt .check { color: var(--green); display: inline-flex; margin-top: .125rem; }
+      .exp { border-radius: .5rem; background: var(--surface2); padding: .625rem .75rem; font-size: .875rem; line-height: 1.6; margin: 0; }
+      .all-good {
+        border-radius: var(--radius); background: var(--green-bg); color: var(--green);
+        padding: 1rem; text-align: center; font-weight: 700;
+      }
+      .topic-breakdown { display: grid; gap: .375rem; margin-top: .75rem; }
+      .topic-row {
+        display: flex; justify-content: space-between; gap: 1rem; font-size: .875rem;
+        background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; padding: .5rem .75rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress > div { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      var BANK = [{"id":"skb1","sub":"Manajemen Umum","q":"Menurut George R. Terry, empat fungsi dasar manajemen adalah …","opts":["Planning, Organizing, Actuating, Controlling","Planning, Organizing, Staffing, Budgeting","Forecasting, Planning, Coordinating, Controlling","Planning, Directing, Coordinating, Reporting","Organizing, Actuating, Evaluating, Budgeting"],"ans":0,"exp":"Terry merumuskan fungsi manajemen sebagai POAC: Planning (perencanaan), Organizing (pengorganisasian), Actuating (penggerakan), Controlling (pengawasan)."},{"id":"skb2","sub":"Manajemen Umum","q":"Dalam analisis SWOT, peluang (opportunities) dan ancaman (threats) berasal dari …","opts":["Lingkungan internal organisasi","Lingkungan eksternal organisasi","Struktur organisasi","Budaya organisasi","Sumber daya manusia organisasi"],"ans":1,"exp":"Kekuatan (strengths) dan kelemahan (weaknesses) bersifat internal, sedangkan peluang dan ancaman berasal dari lingkungan eksternal."},{"id":"skb3","sub":"Manajemen Umum","q":"Sebuah unit kerja mencapai target layanan tepat waktu, tetapi biayanya jauh melampaui anggaran. Unit tersebut dapat dinilai …","opts":["Efektif dan efisien","Efektif tetapi tidak efisien","Efisien tetapi tidak efektif","Tidak efektif dan tidak efisien","Produktif dan ekonomis"],"ans":1,"exp":"Efektivitas = tercapainya tujuan; efisiensi = penggunaan sumber daya seminimal mungkin. Target tercapai (efektif) namun boros biaya (tidak efisien)."},{"id":"skb4","sub":"Manajemen Umum","q":"Rentang kendali (span of control) yang sempit umumnya mengakibatkan struktur organisasi yang …","opts":["Datar (flat) dengan sedikit tingkatan","Tinggi (tall) dengan banyak tingkatan hierarki","Tanpa hierarki sama sekali","Berbentuk matriks","Berbentuk jaringan (network)"],"ans":1,"exp":"Rentang kendali sempit berarti satu atasan membawahi sedikit bawahan, sehingga dibutuhkan lebih banyak tingkatan dan struktur menjadi tinggi (tall)."},{"id":"skb5","sub":"Manajemen Umum","q":"Dalam pendelegasian wewenang, hal yang tetap melekat pada pimpinan dan tidak dapat didelegasikan adalah …","opts":["Tugas pelaksanaan","Wewenang pengambilan keputusan teknis","Tanggung jawab akhir (akuntabilitas)","Kewenangan menandatangani surat tugas","Penyusunan laporan kegiatan"],"ans":2,"exp":"Tugas dan wewenang dapat didelegasikan, tetapi tanggung jawab akhir atas hasilnya tetap pada pimpinan yang mendelegasikan."},{"id":"skb6","sub":"Manajemen SDM","q":"Dokumen yang memuat tugas, tanggung jawab, wewenang, dan syarat jabatan disebut …","opts":["Analisis beban kerja","Uraian jabatan (job description)","Spesifikasi jabatan (job specification)","Peta jabatan","Standar kompetensi jabatan"],"ans":1,"exp":"Uraian jabatan menjelaskan isi pekerjaan (tugas, tanggung jawab, wewenang); spesifikasi jabatan menjelaskan syarat orang yang mengisinya."},{"id":"skb7","sub":"Manajemen SDM","q":"Salah satu kelebihan rekrutmen internal dibandingkan eksternal adalah …","opts":["Mendatangkan gagasan yang benar-benar baru","Biaya dan waktu adaptasi lebih rendah karena calon sudah mengenal organisasi","Memperluas pilihan calon dari pasar tenaga kerja","Menghindari konflik antarpegawai lama","Menjamin tidak ada nepotisme"],"ans":1,"exp":"Calon internal sudah memahami budaya dan cara kerja organisasi sehingga adaptasi lebih cepat dan biaya rekrutmen lebih rendah; kekurangannya, gagasan baru lebih terbatas."},{"id":"skb8","sub":"Manajemen SDM","q":"Penilaian kinerja 360 derajat berarti penilaian dilakukan oleh …","opts":["Hanya atasan langsung","Atasan, rekan sejawat, bawahan, dan diri sendiri","Hanya unit kepegawaian","Pihak eksternal yang independen","Komputer berdasarkan data absensi"],"ans":1,"exp":"Metode 360 derajat mengumpulkan umpan balik dari berbagai arah: atasan, rekan, bawahan, pelanggan, dan penilaian diri."},{"id":"skb9","sub":"Manajemen SDM","q":"Menurut teori dua faktor Herzberg, gaji dan kondisi kerja termasuk faktor …","opts":["Motivator","Higienis (hygiene)","Aktualisasi diri","Kebutuhan sosial","Penghargaan"],"ans":1,"exp":"Faktor higienis (gaji, kondisi kerja, kebijakan) mencegah ketidakpuasan tetapi tidak dengan sendirinya memotivasi; faktor motivator antara lain pencapaian dan pengakuan."},{"id":"skb10","sub":"Manajemen SDM","q":"Memindahkan pegawai antarunit secara berkala agar menguasai berbagai pekerjaan disebut …","opts":["Mutasi promosi","Rotasi kerja (job rotation)","Demosi","Pengayaan pekerjaan (job enrichment)","Perluasan pekerjaan (job enlargement)"],"ans":1,"exp":"Rotasi kerja memindahkan pegawai ke pekerjaan lain secara berkala untuk mengurangi kejenuhan dan memperluas pengalaman."},{"id":"skb11","sub":"Manajemen Keuangan","q":"Suatu usulan investasi layak diterima berdasarkan kriteria Net Present Value (NPV) apabila …","opts":["NPV negatif","NPV sama dengan nol","NPV positif","NPV lebih kecil dari modal awal","NPV tidak dapat dihitung"],"ans":2,"exp":"NPV positif berarti nilai sekarang arus kas masuk melebihi investasi awal, sehingga proyek menambah nilai dan layak diterima."},{"id":"skb12","sub":"Manajemen Keuangan","q":"Rasio lancar (current ratio) dihitung dengan membandingkan …","opts":["Total utang dengan total aset","Aset lancar dengan kewajiban lancar","Laba bersih dengan penjualan","Kas dengan total kewajiban","Aset tetap dengan modal sendiri"],"ans":1,"exp":"Rasio lancar = aset lancar ÷ kewajiban lancar; mengukur kemampuan memenuhi kewajiban jangka pendek."},{"id":"skb13","sub":"Manajemen Keuangan","q":"Biaya tetap sebuah usaha Rp100.000.000, harga jual per unit Rp50.000, dan biaya variabel per unit Rp30.000. Titik impas (BEP) tercapai pada penjualan …","opts":["2.000 unit","3.333 unit","5.000 unit","10.000 unit","20.000 unit"],"ans":2,"exp":"BEP = biaya tetap ÷ (harga − biaya variabel) = 100.000.000 ÷ (50.000 − 30.000) = 100.000.000 ÷ 20.000 = 5.000 unit."},{"id":"skb14","sub":"Manajemen Keuangan","q":"Metode payback period menilai investasi berdasarkan …","opts":["Tingkat pengembalian internal","Waktu yang dibutuhkan agar arus kas menutup investasi awal","Nilai sekarang bersih arus kas","Rasio laba terhadap aset","Indeks profitabilitas"],"ans":1,"exp":"Payback period mengukur berapa lama modal kembali; semakin singkat, semakin cepat investasi tertutup — tetapi metode ini mengabaikan nilai waktu uang dan arus kas setelahnya."},{"id":"skb15","sub":"Manajemen Keuangan","q":"Modal kerja bersih (net working capital) adalah selisih antara …","opts":["Aset tetap dan kewajiban jangka panjang","Aset lancar dan kewajiban lancar","Modal sendiri dan utang jangka panjang","Penjualan dan harga pokok penjualan","Kas dan piutang usaha"],"ans":1,"exp":"Modal kerja bersih = aset lancar − kewajiban lancar, menunjukkan bantalan likuiditas untuk operasi sehari-hari."},{"id":"skb16","sub":"Manajemen Pemasaran","q":"Bauran pemasaran (marketing mix) klasik 4P terdiri atas …","opts":["Product, Price, Place, Promotion","Product, People, Process, Promotion","Price, Place, People, Physical evidence","Planning, Product, Price, Profit","Product, Price, Packaging, Promotion"],"ans":0,"exp":"4P = Product (produk), Price (harga), Place (distribusi/tempat), Promotion (promosi). Untuk jasa ditambah People, Process, Physical evidence menjadi 7P."},{"id":"skb17","sub":"Manajemen Pemasaran","q":"Membagi pasar menjadi kelompok-kelompok konsumen dengan kebutuhan dan karakteristik serupa disebut …","opts":["Positioning","Segmentasi pasar","Diferensiasi","Penetrasi pasar","Diversifikasi"],"ans":1,"exp":"Segmentasi membagi pasar heterogen menjadi segmen homogen; langkah berikutnya targeting (memilih segmen) dan positioning (menanamkan citra)."},{"id":"skb18","sub":"Manajemen Pemasaran","q":"Pada tahap kedewasaan (maturity) dalam daur hidup produk, penjualan …","opts":["Baru mulai tumbuh dari nol","Tumbuh sangat cepat","Mencapai puncak dan pertumbuhannya melambat","Turun drastis hingga nol","Belum ada sama sekali"],"ans":2,"exp":"Daur hidup produk: perkenalan, pertumbuhan, kedewasaan (penjualan puncak, pertumbuhan melambat, persaingan ketat), lalu penurunan."},{"id":"skb19","sub":"Manajemen Pemasaran","q":"Upaya menanamkan citra produk yang khas di benak konsumen dibandingkan pesaing disebut …","opts":["Segmentasi","Targeting","Positioning","Branding awareness semata","Public relations"],"ans":2,"exp":"Positioning adalah merancang penawaran dan citra agar menempati tempat yang khas dan bernilai di benak pasar sasaran."},{"id":"skb20","sub":"Manajemen Operasional","q":"Model Economic Order Quantity (EOQ) digunakan untuk menentukan …","opts":["Harga jual optimal","Jumlah pemesanan persediaan yang meminimalkan total biaya pemesanan dan penyimpanan","Jumlah tenaga kerja optimal","Lokasi pabrik terbaik","Jadwal produksi harian"],"ans":1,"exp":"EOQ menyeimbangkan biaya pemesanan dan biaya penyimpanan agar total biaya persediaan minimum."},{"id":"skb21","sub":"Manajemen Operasional","q":"Sistem Just in Time (JIT) bertujuan terutama untuk …","opts":["Menumpuk persediaan sebanyak mungkin","Memproduksi dan menerima bahan hanya saat dibutuhkan sehingga persediaan minimal","Memperpanjang waktu tunggu pelanggan","Menghindari penggunaan teknologi","Menaikkan harga pokok produksi"],"ans":1,"exp":"JIT dari Toyota menekankan aliran produksi tepat waktu dan pengurangan pemborosan, termasuk persediaan berlebih."},{"id":"skb22","sub":"Manajemen Operasional","q":"Siklus PDCA dalam manajemen mutu terdiri atas tahap …","opts":["Plan, Do, Check, Act","Prepare, Develop, Control, Audit","Plan, Delegate, Coordinate, Assess","Produce, Distribute, Consume, Adjust","Plan, Do, Create, Approve"],"ans":0,"exp":"Siklus Deming: Plan (rencanakan), Do (laksanakan), Check (periksa hasilnya), Act (tindak lanjuti perbaikan) — berputar terus untuk perbaikan berkelanjutan."},{"id":"skb23","sub":"Manajemen Operasional","q":"Dalam teori kendala (Theory of Constraints), kinerja sistem produksi ditentukan oleh …","opts":["Proses tercepat","Titik hambatan (bottleneck) yang kapasitasnya paling rendah","Jumlah manajer","Harga bahan baku termurah","Luas gudang"],"ans":1,"exp":"Keluaran sistem dibatasi proses dengan kapasitas terkecil (bottleneck); perbaikan difokuskan pada kendala tersebut."},{"id":"skb24","sub":"Perilaku Organisasi","q":"Pemimpin yang menginspirasi bawahan melampaui kepentingan pribadi demi visi organisasi disebut kepemimpinan …","opts":["Transaksional","Transformasional","Otokratis","Laissez-faire","Birokratis"],"ans":1,"exp":"Kepemimpinan transformasional menekankan visi, inspirasi, stimulasi intelektual, dan perhatian individual; transaksional bertumpu pada imbalan dan hukuman."},{"id":"skb25","sub":"Perilaku Organisasi","q":"Menurut McGregor, Teori X berasumsi bahwa karyawan pada dasarnya …","opts":["Senang bekerja dan mencari tanggung jawab","Tidak menyukai pekerjaan dan harus diawasi serta diarahkan","Selalu kreatif tanpa pengarahan","Hanya termotivasi oleh aktualisasi diri","Tidak membutuhkan imbalan"],"ans":1,"exp":"Teori X memandang karyawan enggan bekerja sehingga perlu pengendalian; Teori Y memandang bekerja itu alami dan karyawan dapat mengarahkan diri."},{"id":"skb26","sub":"Perilaku Organisasi","q":"Konflik yang justru meningkatkan kualitas keputusan dan kinerja kelompok disebut konflik …","opts":["Disfungsional","Fungsional","Interpersonal destruktif","Laten","Manifestasi negatif"],"ans":1,"exp":"Konflik fungsional (misalnya perbedaan pendapat soal tugas) dapat memperbaiki keputusan; konflik disfungsional menghambat kinerja."},{"id":"skb27","sub":"Perilaku Organisasi","q":"Tingkat tertinggi dalam hierarki kebutuhan Maslow adalah kebutuhan …","opts":["Keamanan","Sosial","Penghargaan","Aktualisasi diri","Fisiologis"],"ans":3,"exp":"Urutan Maslow: fisiologis, keamanan, sosial, penghargaan, dan tertinggi aktualisasi diri."},{"id":"skb28","sub":"Administrasi Publik","q":"Ciri birokrasi ideal menurut Max Weber antara lain …","opts":["Jabatan diwariskan turun-temurun","Pembagian kerja jelas, hierarki, aturan tertulis, dan impersonalitas","Keputusan berdasarkan hubungan pribadi","Tanpa aturan formal","Pejabat bebas menggunakan sumber daya organisasi untuk pribadi"],"ans":1,"exp":"Birokrasi Weber: spesialisasi, hierarki kewenangan, aturan formal tertulis, impersonalitas, dan karier berdasarkan kualifikasi."},{"id":"skb29","sub":"Administrasi Publik","q":"Prinsip tata kelola pemerintahan yang baik (good governance) yang menuntut keterbukaan informasi bagi publik adalah …","opts":["Akuntabilitas","Transparansi","Efektivitas","Partisipasi","Supremasi hukum"],"ans":1,"exp":"Transparansi = keterbukaan proses dan informasi; akuntabilitas = kewajiban mempertanggungjawabkan hasil."},{"id":"skb30","sub":"Administrasi Publik","q":"Berdasarkan UU No. 25 Tahun 2009 tentang Pelayanan Publik, setiap penyelenggara wajib menyusun dan menetapkan …","opts":["Standar pelayanan","Tarif retribusi daerah","Struktur organisasi baru","Anggaran belanja pegawai","Rencana tata ruang"],"ans":0,"exp":"UU Pelayanan Publik mewajibkan standar pelayanan yang memuat antara lain persyaratan, prosedur, jangka waktu, biaya, dan penanganan pengaduan."},{"id":"skb31","sub":"Manajemen Umum","q":"Prinsip kesatuan perintah (unity of command) menurut Henri Fayol berarti setiap bawahan …","opts":["Boleh menerima perintah dari banyak atasan","Hanya menerima perintah dari satu atasan langsung","Tidak perlu menerima perintah dari siapa pun","Memberi perintah kepada atasannya","Bekerja tanpa struktur hierarki"],"ans":1,"exp":"Kesatuan perintah: seorang bawahan hanya bertanggung jawab kepada satu atasan langsung agar tidak terjadi perintah yang saling bertentangan."},{"id":"skb32","sub":"Manajemen Umum","q":"Sasaran kerja yang dirumuskan secara SMART berarti sasaran tersebut …","opts":["Sederhana, murah, aman, rapi, dan tepat","Spesifik, terukur, dapat dicapai, relevan, dan berbatas waktu","Strategis, modern, adaptif, responsif, dan terpadu","Singkat, mudah, akurat, realistis, dan tertulis","Sistematis, mandiri, aktif, rutin, dan terarah"],"ans":1,"exp":"SMART = Specific, Measurable, Achievable, Relevant, Time-bound: spesifik, terukur, dapat dicapai, relevan, dan memiliki batas waktu."},{"id":"skb33","sub":"Manajemen Umum","q":"Dalam matriks BCG, unit bisnis dengan pangsa pasar relatif tinggi di pasar yang tumbuh cepat disebut …","opts":["Cash cow","Dog","Question mark","Star","Dead weight"],"ans":3,"exp":"Star = pangsa pasar tinggi dan pertumbuhan pasar tinggi; cash cow pangsa tinggi tetapi pertumbuhan rendah, question mark sebaliknya, dog rendah keduanya."},{"id":"skb34","sub":"Manajemen Umum","q":"Menurut matriks Ansoff, menjual produk yang sudah ada ke pasar yang sudah ada dengan lebih gencar disebut strategi …","opts":["Pengembangan produk","Pengembangan pasar","Penetrasi pasar","Diversifikasi","Integrasi vertikal"],"ans":2,"exp":"Penetrasi pasar = produk lama di pasar lama; pengembangan pasar = produk lama ke pasar baru; pengembangan produk = produk baru di pasar lama; diversifikasi = produk baru di pasar baru."},{"id":"skb35","sub":"Manajemen Umum","q":"Dalam model lima kekuatan Porter, pemasok memiliki daya tawar yang kuat apabila …","opts":["Jumlah pemasok sangat banyak","Produk pemasok unik dan sulit digantikan pemasok lain","Pembeli mudah berpindah pemasok","Bahan baku melimpah di pasar","Pemasok sangat bergantung pada satu pembeli"],"ans":1,"exp":"Daya tawar pemasok kuat bila produknya unik, jumlah pemasok sedikit, dan biaya beralih pemasok tinggi."},{"id":"skb36","sub":"Manajemen Umum","q":"Keputusan terprogram (programmed decision) paling tepat digunakan untuk masalah yang …","opts":["Baru dan belum pernah terjadi","Rutin, berulang, dan prosedurnya sudah jelas","Berdampak strategis jangka panjang","Tidak memiliki data sama sekali","Melibatkan konflik antarunit"],"ans":1,"exp":"Keputusan terprogram menangani masalah rutin dan terstruktur dengan prosedur baku; masalah baru dan tidak terstruktur memerlukan keputusan tidak terprogram."},{"id":"skb37","sub":"Manajemen Umum","q":"Konsep rasionalitas terbatas (bounded rationality) dari Herbert Simon menjelaskan bahwa pengambil keputusan …","opts":["Selalu memilih alternatif yang paling optimal","Memiliki informasi dan kemampuan olah yang terbatas sehingga memilih alternatif yang cukup memuaskan","Tidak pernah menggunakan data dalam keputusan","Selalu mengandalkan intuisi semata","Menunda keputusan sampai informasi sempurna"],"ans":1,"exp":"Karena informasi, waktu, dan kapasitas kognitif terbatas, manajer melakukan satisficing: memilih alternatif pertama yang cukup memenuhi syarat, bukan yang paling optimal."},{"id":"skb38","sub":"Manajemen Umum","q":"Management by Objectives (MBO) menekankan penetapan sasaran yang dilakukan …","opts":["Sepihak oleh pimpinan tertinggi","Bersama antara atasan dan bawahan, lalu dievaluasi pencapaiannya","Oleh konsultan eksternal","Berdasarkan sasaran tahun sebelumnya tanpa perubahan","Tanpa ukuran yang jelas"],"ans":1,"exp":"MBO (Peter Drucker): atasan dan bawahan bersama-sama menetapkan sasaran yang terukur, menyusun rencana, dan meninjau pencapaiannya secara berkala."},{"id":"skb39","sub":"Manajemen Umum","q":"Balanced Scorecard menilai kinerja organisasi dari empat perspektif, yaitu keuangan, pelanggan, proses bisnis internal, dan …","opts":["Pemasok","Pembelajaran dan pertumbuhan","Pemerintah","Pesaing","Lingkungan fisik"],"ans":1,"exp":"Empat perspektif Balanced Scorecard (Kaplan & Norton): keuangan, pelanggan, proses bisnis internal, serta pembelajaran dan pertumbuhan."},{"id":"skb40","sub":"Manajemen Umum","q":"Membandingkan proses dan kinerja organisasi dengan organisasi lain yang dianggap terbaik untuk menemukan cara perbaikan disebut …","opts":["Downsizing","Outsourcing","Benchmarking","Reengineering total","Sentralisasi"],"ans":2,"exp":"Benchmarking adalah proses mengukur dan membandingkan praktik organisasi dengan praktik terbaik (best practice) sebagai acuan perbaikan."},{"id":"skb41","sub":"Manajemen Umum","q":"Salah satu keunggulan desentralisasi dalam pengambilan keputusan adalah …","opts":["Keputusan menjadi seragam di semua unit","Keputusan lebih cepat dan sesuai kondisi setempat karena diambil dekat dengan masalah","Pengendalian pusat menjadi semakin ketat","Biaya koordinasi hilang sama sekali","Tidak diperlukan lagi manajer tingkat bawah"],"ans":1,"exp":"Desentralisasi mendelegasikan wewenang ke tingkat bawah sehingga keputusan lebih cepat, responsif terhadap kondisi lokal, dan mengembangkan manajer bawahan."},{"id":"skb42","sub":"Manajemen Umum","q":"Ciri utama struktur organisasi matriks adalah karyawan …","opts":["Hanya melapor kepada satu atasan fungsional","Melapor kepada dua atasan, yaitu manajer fungsional dan manajer proyek/produk","Tidak memiliki atasan langsung","Bekerja sepenuhnya dari rumah","Berganti jabatan setiap bulan"],"ans":1,"exp":"Struktur matriks menggabungkan pengelompokan fungsional dan proyek, sehingga karyawan memiliki dua jalur pelaporan (dual reporting)."},{"id":"skb43","sub":"Manajemen Umum","q":"Teori kontingensi dalam manajemen berpendapat bahwa …","opts":["Ada satu cara terbaik mengelola semua organisasi","Cara mengelola yang efektif bergantung pada situasi dan kondisi organisasi","Manajemen tidak memerlukan teori","Struktur organisasi tidak berpengaruh pada kinerja","Semua organisasi harus berbentuk birokrasi"],"ans":1,"exp":"Pendekatan kontingensi: tidak ada satu cara terbaik yang universal; praktik manajemen yang efektif menyesuaikan situasi (ukuran, teknologi, lingkungan, dan sebagainya)."},{"id":"skb44","sub":"Manajemen Umum","q":"Pengawasan yang dilakukan sebelum kegiatan berjalan untuk mencegah penyimpangan, misalnya memeriksa kesiapan bahan dan prosedur, disebut pengawasan …","opts":["Umpan balik (feedback)","Bersamaan (concurrent)","Pendahuluan (feedforward)","Eksternal","Berkala tahunan"],"ans":2,"exp":"Pengawasan feedforward bersifat preventif sebelum proses berjalan; concurrent selama proses, dan feedback setelah hasil diperoleh."},{"id":"skb45","sub":"Manajemen Umum","q":"Seorang manajer menyusun rencana cadangan apabila rencana utama gagal akibat perubahan kondisi. Rencana semacam itu disebut …","opts":["Rencana strategis","Rencana kontingensi","Rencana operasional harian","Anggaran tahunan","Rencana induk"],"ans":1,"exp":"Rencana kontingensi (contingency plan) disiapkan sebagai alternatif yang dijalankan bila asumsi rencana utama tidak terpenuhi."},{"id":"skb46","sub":"Manajemen SDM","q":"Analisis beban kerja terutama digunakan untuk menentukan …","opts":["Gaji setiap pegawai","Jumlah pegawai yang dibutuhkan untuk menyelesaikan volume pekerjaan dalam waktu tertentu","Nama jabatan baru","Lokasi kantor cabang","Jenis pelatihan tahunan"],"ans":1,"exp":"Analisis beban kerja menghitung kebutuhan pegawai berdasarkan volume pekerjaan, norma waktu, dan waktu kerja efektif."},{"id":"skb47","sub":"Manajemen SDM","q":"Evaluasi jabatan (job evaluation) bertujuan menentukan …","opts":["Siapa pegawai terbaik tahun ini","Nilai relatif suatu jabatan dibandingkan jabatan lain sebagai dasar struktur gaji yang adil","Jumlah cuti pegawai","Jadwal pelatihan pegawai","Masa kerja pegawai"],"ans":1,"exp":"Evaluasi jabatan menilai bobot relatif jabatan (tanggung jawab, keterampilan, kondisi kerja) untuk menyusun jenjang penggajian yang adil secara internal."},{"id":"skb48","sub":"Manajemen SDM","q":"Alat seleksi dikatakan memiliki validitas yang baik apabila alat tersebut …","opts":["Murah dan cepat digunakan","Mampu memprediksi kinerja calon pada pekerjaan yang dilamar","Disukai oleh semua pelamar","Menghasilkan skor yang sama setiap kali digunakan","Dibuat oleh pimpinan tertinggi"],"ans":1,"exp":"Validitas = sejauh mana alat seleksi benar-benar mengukur dan memprediksi keberhasilan kerja; konsistensi hasil ukur disebut reliabilitas."},{"id":"skb49","sub":"Manajemen SDM","q":"Kelebihan wawancara terstruktur dibandingkan wawancara tidak terstruktur adalah …","opts":["Pertanyaan bebas berubah mengikuti suasana","Semua calon mendapat pertanyaan dan penilaian yang seragam sehingga lebih objektif","Tidak memerlukan pewawancara terlatih","Selalu lebih singkat","Tidak perlu dicatat hasilnya"],"ans":1,"exp":"Wawancara terstruktur memakai pertanyaan dan pedoman penilaian yang sama untuk semua calon, sehingga hasilnya lebih konsisten dan dapat dibandingkan."},{"id":"skb50","sub":"Manajemen SDM","q":"Program orientasi bagi pegawai baru terutama bertujuan …","opts":["Menilai kinerja tahun pertama","Memperkenalkan organisasi, tugas, dan budaya kerja agar pegawai cepat beradaptasi","Menentukan kenaikan gaji","Mengganti masa percobaan","Memilih pegawai yang akan dimutasi"],"ans":1,"exp":"Orientasi (onboarding) membantu pegawai baru memahami organisasi, pekerjaannya, dan rekan kerjanya sehingga sosialisasi dan adaptasi berjalan cepat."},{"id":"skb51","sub":"Manajemen SDM","q":"Analisis kebutuhan pelatihan pada dasarnya membandingkan …","opts":["Anggaran pelatihan dengan realisasinya","Kompetensi yang dituntut jabatan dengan kompetensi yang dimiliki pegawai saat ini","Jumlah peserta dengan jumlah pelatih","Materi pelatihan dengan jadwal kerja","Biaya pelatihan internal dan eksternal"],"ans":1,"exp":"Kebutuhan pelatihan muncul dari kesenjangan (gap) antara kompetensi yang disyaratkan dan kompetensi aktual pegawai."},{"id":"skb52","sub":"Manajemen SDM","q":"Menurut model Kirkpatrick, urutan level evaluasi pelatihan dari yang paling dasar adalah …","opts":["Hasil, perilaku, pembelajaran, reaksi","Reaksi, pembelajaran, perilaku, hasil","Pembelajaran, reaksi, hasil, perilaku","Perilaku, hasil, reaksi, pembelajaran","Reaksi, hasil, perilaku, pembelajaran"],"ans":1,"exp":"Empat level Kirkpatrick: (1) reaksi peserta, (2) pembelajaran, (3) perubahan perilaku di tempat kerja, (4) hasil bagi organisasi."},{"id":"skb53","sub":"Manajemen SDM","q":"Keadilan eksternal dalam penggajian berarti gaji pegawai …","opts":["Sama untuk semua jabatan","Sebanding dengan gaji jabatan serupa di organisasi lain di pasar tenaga kerja","Selalu naik setiap tahun","Ditentukan oleh masa kerja saja","Lebih tinggi dari gaji pimpinan"],"ans":1,"exp":"Keadilan internal membandingkan antarjabatan di dalam organisasi; keadilan eksternal membandingkan dengan pasar tenaga kerja di luar organisasi."},{"id":"skb54","sub":"Manajemen SDM","q":"Perencanaan suksesi (succession planning) dilakukan untuk …","opts":["Menyiapkan calon pengganti jabatan-jabatan kunci agar kesinambungan kepemimpinan terjaga","Menghitung pesangon pegawai pensiun","Menentukan jadwal cuti bersama","Mengurangi jumlah jabatan struktural","Menilai kepuasan kerja pegawai"],"ans":0,"exp":"Perencanaan suksesi mengidentifikasi dan mengembangkan pegawai berpotensi untuk mengisi jabatan kunci yang akan kosong."},{"id":"skb55","sub":"Manajemen SDM","q":"Tingkat perputaran pegawai (turnover) yang tinggi umumnya merugikan organisasi karena …","opts":["Menurunkan biaya rekrutmen","Menimbulkan biaya rekrutmen dan pelatihan ulang serta hilangnya pengetahuan kerja","Meningkatkan loyalitas pegawai yang tinggal","Mengurangi kebutuhan pengawasan","Membuat struktur organisasi lebih datar"],"ans":1,"exp":"Turnover tinggi berarti biaya seleksi, pelatihan, dan masa adaptasi berulang, ditambah hilangnya pengalaman dan relasi kerja."},{"id":"skb56","sub":"Manajemen SDM","q":"Penilai memberi nilai tinggi pada semua aspek kinerja hanya karena pegawai dinilai sangat baik dalam satu aspek. Kesalahan penilaian ini disebut …","opts":["Efek halo (halo effect)","Kecenderungan sentral","Efek kebaruan (recency effect)","Stereotip","Kontras"],"ans":0,"exp":"Efek halo: kesan umum atau satu sifat menonjol memengaruhi penilaian aspek lain yang sebenarnya berbeda."},{"id":"skb57","sub":"Manajemen SDM","q":"Pengayaan pekerjaan (job enrichment) berbeda dari perluasan pekerjaan (job enlargement) karena pengayaan …","opts":["Menambah jumlah tugas yang sejenis","Menambah tanggung jawab, otonomi, dan tantangan pada pekerjaan","Mengurangi jam kerja","Memindahkan pegawai ke unit lain","Menurunkan syarat jabatan"],"ans":1,"exp":"Job enlargement memperluas pekerjaan secara horizontal (tugas sejenis bertambah); job enrichment memperdalamnya secara vertikal (tanggung jawab dan otonomi bertambah)."},{"id":"skb58","sub":"Manajemen SDM","q":"Sistem merit dalam pengelolaan ASN berarti pengisian jabatan didasarkan pada …","opts":["Kedekatan dengan pimpinan","Kualifikasi, kompetensi, dan kinerja secara adil dan wajar tanpa diskriminasi","Lama masa kerja semata","Asal daerah pegawai","Urutan pendaftaran"],"ans":1,"exp":"Sistem merit menempatkan orang berdasarkan kualifikasi, kompetensi, dan kinerja, dengan perlakuan yang adil dan wajar tanpa diskriminasi."},{"id":"skb59","sub":"Manajemen SDM","q":"Perundingan antara serikat pekerja dan pengusaha untuk menyepakati syarat-syarat kerja disebut …","opts":["Mediasi wajib","Perundingan bersama (collective bargaining)","Arbitrase","Konsiliasi sepihak","Lokakarya bipartit"],"ans":1,"exp":"Collective bargaining adalah perundingan bersama antara wakil pekerja dan pengusaha mengenai upah, jam kerja, dan syarat kerja lain yang dituangkan dalam perjanjian kerja bersama."},{"id":"skb60","sub":"Manajemen SDM","q":"Pegawai yang merasa pekerjaannya tidak lagi menantang dan peluang promosinya tertutup dalam waktu lama mengalami …","opts":["Burnout","Dataran karier (career plateau)","Konflik peran","Ambiguitas peran","Kelebihan beban kerja"],"ans":1,"exp":"Career plateau adalah titik ketika kemungkinan naik jabatan atau mendapat tanggung jawab lebih besar menjadi sangat kecil."},{"id":"skb61","sub":"Manajemen Keuangan","q":"Suatu proyek layak diterima berdasarkan kriteria Internal Rate of Return (IRR) apabila IRR …","opts":["Lebih kecil dari biaya modal","Sama dengan nol","Lebih besar dari biaya modal (tingkat pengembalian yang disyaratkan)","Lebih kecil dari tingkat inflasi","Tidak dapat dihitung"],"ans":2,"exp":"IRR adalah tingkat diskonto yang membuat NPV sama dengan nol; proyek diterima bila IRR melebihi biaya modal."},{"id":"skb62","sub":"Manajemen Keuangan","q":"Sebuah usaha menanam modal Rp200.000.000 dan memperoleh laba bersih Rp30.000.000 dalam setahun. Return on Investment (ROI) usaha tersebut adalah …","opts":["10%","12%","15%","20%","30%"],"ans":2,"exp":"ROI = laba bersih ÷ modal × 100% = 30.000.000 ÷ 200.000.000 × 100% = 15%."},{"id":"skb63","sub":"Manajemen Keuangan","q":"Perusahaan memiliki total aset Rp500.000.000 dan total utang Rp200.000.000. Rasio utang terhadap aset (debt ratio) perusahaan adalah …","opts":["25%","40%","50%","60%","250%"],"ans":1,"exp":"Debt ratio = total utang ÷ total aset = 200.000.000 ÷ 500.000.000 = 0,40 atau 40%."},{"id":"skb64","sub":"Manajemen Keuangan","q":"Rasio cepat (quick ratio) berbeda dari rasio lancar karena rasio cepat tidak memasukkan …","opts":["Kas","Piutang usaha","Persediaan","Surat berharga jangka pendek","Kewajiban lancar"],"ans":2,"exp":"Rasio cepat = (aset lancar − persediaan) ÷ kewajiban lancar, karena persediaan dianggap paling tidak likuid di antara aset lancar."},{"id":"skb65","sub":"Manajemen Keuangan","q":"Uang sebesar Rp10.000.000 disimpan dengan bunga majemuk 10% per tahun. Nilai uang tersebut setelah 2 tahun adalah …","opts":["Rp11.000.000","Rp12.000.000","Rp12.100.000","Rp12.210.000","Rp13.310.000"],"ans":2,"exp":"Nilai masa depan = 10.000.000 × (1,10)² = 10.000.000 × 1,21 = Rp12.100.000."},{"id":"skb66","sub":"Manajemen Keuangan","q":"Nilai sekarang (present value) dari Rp11.000.000 yang akan diterima 1 tahun lagi dengan tingkat diskonto 10% adalah …","opts":["Rp9.000.000","Rp9.900.000","Rp10.000.000","Rp10.100.000","Rp12.100.000"],"ans":2,"exp":"PV = 11.000.000 ÷ 1,10 = Rp10.000.000."},{"id":"skb67","sub":"Manajemen Keuangan","q":"Biaya modal rata-rata tertimbang (WACC) digunakan terutama sebagai …","opts":["Harga jual produk","Tingkat diskonto untuk menilai kelayakan investasi perusahaan","Tarif pajak perusahaan","Besar dividen per saham","Batas maksimum utang bank"],"ans":1,"exp":"WACC adalah rata-rata tertimbang biaya utang setelah pajak dan biaya modal sendiri, dipakai sebagai tingkat pengembalian minimum yang disyaratkan."},{"id":"skb68","sub":"Manajemen Keuangan","q":"Perusahaan memperoleh laba bersih Rp80.000.000 dan membagikan dividen Rp20.000.000. Rasio pembayaran dividen (dividend payout ratio) adalah …","opts":["20%","25%","40%","75%","80%"],"ans":1,"exp":"Payout ratio = dividen ÷ laba bersih = 20.000.000 ÷ 80.000.000 = 25%; sisanya 75% ditahan sebagai laba ditahan."},{"id":"skb69","sub":"Manajemen Keuangan","q":"Pembelian mesin produksi secara tunai dalam laporan arus kas digolongkan sebagai arus kas dari aktivitas …","opts":["Operasi","Investasi","Pendanaan","Nonkas","Luar biasa"],"ans":1,"exp":"Arus kas investasi meliputi pembelian dan penjualan aset jangka panjang; operasi dari kegiatan utama, pendanaan dari utang dan modal."},{"id":"skb70","sub":"Manajemen Keuangan","q":"Perusahaan dengan proporsi biaya tetap yang besar akan mengalami perubahan laba yang lebih besar ketika penjualan berubah. Fenomena ini disebut …","opts":["Leverage operasi (operating leverage)","Leverage keuangan","Likuiditas","Solvabilitas","Profitabilitas"],"ans":0,"exp":"Operating leverage menunjukkan sensitivitas laba operasi terhadap perubahan penjualan akibat struktur biaya tetap."},{"id":"skb71","sub":"Manajemen Keuangan","q":"Menurut teori trade-off struktur modal, penggunaan utang yang berlebihan pada akhirnya merugikan karena …","opts":["Bunga utang tidak dapat mengurangi pajak","Biaya kesulitan keuangan (financial distress) melebihi manfaat penghematan pajak","Utang selalu menurunkan nilai perusahaan","Pemegang saham menolak semua utang","Bank tidak mau memberi pinjaman"],"ans":1,"exp":"Utang memberi manfaat perisai pajak, tetapi utang berlebihan menaikkan risiko dan biaya kebangkrutan; titik optimal menyeimbangkan keduanya."},{"id":"skb72","sub":"Manajemen Keuangan","q":"Anggaran kas (cash budget) terutama disusun untuk …","opts":["Menentukan harga pokok produksi","Memperkirakan penerimaan dan pengeluaran kas agar perusahaan tidak kekurangan likuiditas","Menghitung laba bersih tahunan","Menilai kinerja manajer penjualan","Menentukan besar dividen"],"ans":1,"exp":"Anggaran kas memproyeksikan arus kas masuk dan keluar per periode sehingga kebutuhan pendanaan jangka pendek dapat diantisipasi."},{"id":"skb73","sub":"Manajemen Keuangan","q":"Selisih antara penjualan aktual dan penjualan pada titik impas yang menunjukkan seberapa jauh penjualan boleh turun sebelum merugi disebut …","opts":["Margin kontribusi","Margin keamanan (margin of safety)","Margin laba kotor","Titik penutupan usaha","Margin bunga"],"ans":1,"exp":"Margin of safety = penjualan aktual − penjualan impas; semakin besar, semakin aman perusahaan dari kerugian bila penjualan menurun."},{"id":"skb74","sub":"Manajemen Keuangan","q":"Siklus konversi kas yang semakin panjang berarti perusahaan …","opts":["Semakin cepat mengubah persediaan menjadi kas","Membutuhkan modal kerja yang lebih besar karena dana tertahan lebih lama","Tidak memerlukan piutang usaha","Pasti memperoleh laba lebih besar","Tidak perlu mengelola persediaan"],"ans":1,"exp":"Siklus konversi kas = hari persediaan + hari piutang − hari utang usaha; semakin panjang, semakin besar dana yang tertahan dalam modal kerja."},{"id":"skb75","sub":"Manajemen Keuangan","q":"Dalam analisis DuPont, Return on Equity (ROE) diuraikan menjadi margin laba bersih, perputaran aset, dan …","opts":["Rasio lancar","Pengali ekuitas (equity multiplier)","Rasio utang terhadap aset saja","Perputaran persediaan","Rasio pembayaran dividen"],"ans":1,"exp":"ROE = margin laba bersih × perputaran aset × pengali ekuitas (aset ÷ ekuitas), menunjukkan peran profitabilitas, efisiensi aset, dan leverage."},{"id":"skb76","sub":"Manajemen Pemasaran","q":"Urutan langkah pemasaran sasaran (STP) yang benar adalah …","opts":["Targeting, segmentasi, positioning","Segmentasi, targeting, positioning","Positioning, segmentasi, targeting","Segmentasi, positioning, targeting","Targeting, positioning, segmentasi"],"ans":1,"exp":"STP: membagi pasar (segmentation), memilih segmen sasaran (targeting), lalu menanamkan posisi/citra produk di benak segmen tersebut (positioning)."},{"id":"skb77","sub":"Manajemen Pemasaran","q":"Tahap pertama proses keputusan pembelian konsumen adalah …","opts":["Evaluasi alternatif","Pencarian informasi","Pengenalan kebutuhan atau masalah","Keputusan membeli","Perilaku pascapembelian"],"ans":2,"exp":"Prosesnya: pengenalan kebutuhan, pencarian informasi, evaluasi alternatif, keputusan pembelian, lalu perilaku pascapembelian."},{"id":"skb78","sub":"Manajemen Pemasaran","q":"Menetapkan harga awal yang tinggi untuk produk baru lalu menurunkannya bertahap seiring waktu disebut strategi …","opts":["Penetration pricing","Price skimming","Harga psikologis","Harga bundel","Harga promosi"],"ans":1,"exp":"Skimming mengambil margin tinggi dari pembeli awal yang tidak sensitif harga; penetration pricing sebaliknya, harga awal rendah untuk merebut pangsa pasar."},{"id":"skb79","sub":"Manajemen Pemasaran","q":"Produk kebutuhan sehari-hari yang dibeli sering dan mudah didapat, seperti sabun dan mi instan, paling tepat didistribusikan secara …","opts":["Eksklusif","Selektif","Intensif","Langsung tanpa perantara sama sekali","Melalui satu agen tunggal"],"ans":2,"exp":"Distribusi intensif menempatkan produk di sebanyak mungkin outlet, cocok untuk barang kebutuhan sehari-hari (convenience goods)."},{"id":"skb80","sub":"Manajemen Pemasaran","q":"Alat bauran promosi yang paling efektif untuk produk yang kompleks dan bernilai tinggi karena memungkinkan komunikasi dua arah adalah …","opts":["Iklan televisi","Penjualan pribadi (personal selling)","Hubungan masyarakat","Promosi penjualan berupa kupon","Pemasaran langsung massal"],"ans":1,"exp":"Personal selling memungkinkan penjelasan, demonstrasi, dan penyesuaian penawaran secara langsung, cocok untuk produk kompleks dan mahal."},{"id":"skb81","sub":"Manajemen Pemasaran","q":"Nilai tambah yang diberikan nama merek pada suatu produk, misalnya kesediaan konsumen membayar lebih, disebut …","opts":["Ekuitas merek (brand equity)","Pangsa pasar","Elastisitas harga","Diferensiasi harga","Loyalitas saluran"],"ans":0,"exp":"Ekuitas merek adalah nilai yang melekat pada merek dari kesadaran, asosiasi, persepsi kualitas, dan loyalitas konsumen."},{"id":"skb82","sub":"Manajemen Pemasaran","q":"Total penjualan suatu merek Rp250.000.000 dari total penjualan pasar Rp2.000.000.000. Pangsa pasar merek tersebut adalah …","opts":["8%","10%","12,5%","20%","25%"],"ans":2,"exp":"Pangsa pasar = 250.000.000 ÷ 2.000.000.000 × 100% = 12,5%."},{"id":"skb83","sub":"Manajemen Pemasaran","q":"Harga suatu produk naik 10% dan jumlah yang diminta turun 20%. Elastisitas harga permintaan produk tersebut adalah …","opts":["−0,5 dan tidak elastis","−2 dan elastis","−10 dan elastis sempurna","2 dan tidak elastis","0 dan inelastis sempurna"],"ans":1,"exp":"Elastisitas = % perubahan jumlah diminta ÷ % perubahan harga = −20% ÷ 10% = −2; nilai mutlak di atas 1 berarti elastis."},{"id":"skb84","sub":"Manajemen Pemasaran","q":"Jasa memiliki ciri tidak terpisahkan (inseparability), yang berarti …","opts":["Jasa tidak dapat dilihat sebelum dibeli","Jasa diproduksi dan dikonsumsi pada waktu yang bersamaan","Jasa tidak dapat disimpan untuk dijual kemudian","Mutu jasa selalu sama setiap kali diberikan","Jasa tidak memerlukan tenaga manusia"],"ans":1,"exp":"Ciri jasa: tidak berwujud (intangibility), tidak terpisahkan antara produksi dan konsumsi, beragam mutunya (variability), dan tidak tahan lama (perishability)."},{"id":"skb85","sub":"Manajemen Pemasaran","q":"Manajemen hubungan pelanggan (CRM) terutama bertujuan …","opts":["Menambah jumlah iklan","Membangun dan mempertahankan hubungan jangka panjang yang menguntungkan dengan pelanggan","Menurunkan harga serendah mungkin","Mengganti tenaga penjual dengan mesin","Memperbanyak varian produk"],"ans":1,"exp":"CRM mengelola interaksi dan data pelanggan untuk meningkatkan kepuasan, retensi, dan nilai pelanggan sepanjang hubungan (customer lifetime value)."},{"id":"skb86","sub":"Manajemen Pemasaran","q":"Menurut strategi generik Porter, perusahaan yang bersaing dengan menawarkan produk unik yang dihargai pelanggan pada pasar yang luas menerapkan strategi …","opts":["Keunggulan biaya (cost leadership)","Diferensiasi","Fokus biaya","Fokus diferensiasi","Diversifikasi konglomerat"],"ans":1,"exp":"Strategi generik Porter: keunggulan biaya, diferensiasi, dan fokus (biaya atau diferensiasi pada segmen sempit)."},{"id":"skb87","sub":"Manajemen Pemasaran","q":"Perbedaan antara kebutuhan (need), keinginan (want), dan permintaan (demand) adalah …","opts":["Ketiganya berarti sama","Kebutuhan adalah kekurangan dasar, keinginan adalah bentuk kebutuhan yang dipengaruhi budaya, permintaan adalah keinginan yang didukung daya beli","Permintaan selalu lebih besar dari kebutuhan","Keinginan tidak dipengaruhi budaya","Kebutuhan hanya muncul karena iklan"],"ans":1,"exp":"Need bersifat dasar (misalnya lapar), want adalah wujudnya menurut budaya dan kepribadian (nasi padang), demand adalah want yang disertai kemampuan membeli."},{"id":"skb88","sub":"Manajemen Pemasaran","q":"Riset pemasaran yang bertujuan menggali masalah dan memahami situasi secara awal, misalnya melalui wawancara mendalam, disebut riset …","opts":["Deskriptif","Kausal","Eksploratori","Eksperimen lapangan","Sensus"],"ans":2,"exp":"Riset eksploratori menggali dan merumuskan masalah; riset deskriptif menggambarkan karakteristik; riset kausal menguji hubungan sebab-akibat."},{"id":"skb89","sub":"Manajemen Operasional","q":"Sebuah lini produksi berkapasitas maksimum 1.000 unit per hari dan saat ini menghasilkan 800 unit per hari. Tingkat pemanfaatan kapasitasnya adalah …","opts":["20%","75%","80%","90%","125%"],"ans":2,"exp":"Pemanfaatan kapasitas = keluaran aktual ÷ kapasitas maksimum = 800 ÷ 1.000 = 80%."},{"id":"skb90","sub":"Manajemen Operasional","q":"Sepuluh pekerja menghasilkan 500 unit produk dalam sehari. Produktivitas tenaga kerja per pekerja per hari adalah …","opts":["5 unit","10 unit","25 unit","50 unit","500 unit"],"ans":3,"exp":"Produktivitas = keluaran ÷ masukan = 500 unit ÷ 10 pekerja = 50 unit per pekerja per hari."},{"id":"skb91","sub":"Manajemen Operasional","q":"Tata letak proses (process layout) paling sesuai untuk produksi yang …","opts":["Bervolume sangat besar dan produknya seragam","Bervariasi banyak dengan volume kecil, seperti bengkel atau rumah sakit","Mengalir terus tanpa henti seperti kilang minyak","Hanya menghasilkan satu jenis produk","Tidak memerlukan mesin"],"ans":1,"exp":"Tata letak proses mengelompokkan mesin sejenis; fleksibel untuk produk bervariasi bervolume kecil. Produk seragam bervolume besar memakai tata letak produk (lini)."},{"id":"skb92","sub":"Manajemen Operasional","q":"Material Requirements Planning (MRP) digunakan untuk merencanakan kebutuhan bahan yang sifatnya …","opts":["Permintaan bebas (independent demand)","Permintaan terikat (dependent demand) yang diturunkan dari jadwal produksi produk akhir","Tidak dapat diramalkan sama sekali","Hanya untuk barang jadi di toko","Khusus jasa layanan"],"ans":1,"exp":"MRP menghitung kebutuhan komponen dan bahan baku berdasarkan jadwal induk produksi dan struktur produk (bill of materials)."},{"id":"skb93","sub":"Manajemen Operasional","q":"Sistem kanban dalam produksi ramping (lean) bekerja berdasarkan prinsip …","opts":["Dorong (push), produksi sebanyak mungkin di awal","Tarik (pull), produksi hanya dilakukan bila ada sinyal kebutuhan dari proses berikutnya","Produksi tanpa jadwal","Menumpuk barang setengah jadi","Mengabaikan permintaan pelanggan"],"ans":1,"exp":"Kanban adalah sinyal visual sistem tarik: proses hulu hanya memproduksi ketika proses hilir mengambil barang, sehingga persediaan dan pemborosan berkurang."},{"id":"skb94","sub":"Manajemen Operasional","q":"Tahapan perbaikan proses Six Sigma yang dikenal dengan DMAIC adalah …","opts":["Define, Measure, Analyze, Improve, Control","Design, Make, Assemble, Inspect, Control","Define, Manage, Audit, Improve, Close","Detect, Measure, Act, Implement, Check","Define, Measure, Approve, Improve, Continue"],"ans":0,"exp":"DMAIC: Define (tetapkan masalah), Measure (ukur), Analyze (analisis penyebab), Improve (perbaiki), Control (kendalikan agar bertahan)."},{"id":"skb95","sub":"Manajemen Operasional","q":"Dalam peta kendali (control chart), titik data yang berada di luar batas kendali menunjukkan adanya …","opts":["Variasi penyebab umum yang wajar","Variasi penyebab khusus yang perlu diselidiki","Proses yang pasti sempurna","Kesalahan membaca grafik","Kebutuhan menaikkan harga"],"ans":1,"exp":"Titik di luar batas kendali atau pola tidak acak menandakan penyebab khusus (special cause) di luar variasi alami proses."},{"id":"skb96","sub":"Manajemen Operasional","q":"Pemakaian bahan rata-rata 10 unit per hari, waktu tunggu pemesanan 5 hari, dan persediaan pengaman 20 unit. Titik pemesanan ulang (reorder point) adalah …","opts":["30 unit","50 unit","70 unit","100 unit","250 unit"],"ans":2,"exp":"Reorder point = (pemakaian harian × waktu tunggu) + persediaan pengaman = (10 × 5) + 20 = 70 unit."},{"id":"skb97","sub":"Manajemen Operasional","q":"Dalam klasifikasi ABC persediaan, kelompok A adalah barang yang …","opts":["Jumlahnya paling banyak tetapi nilainya paling kecil","Nilainya paling besar sehingga diawasi paling ketat, walau jumlah jenisnya sedikit","Tidak perlu dicatat","Sudah kedaluwarsa","Hanya disimpan di gudang luar"],"ans":1,"exp":"Analisis ABC berdasarkan prinsip Pareto: kelompok A sedikit jenisnya tetapi menyerap nilai terbesar, sehingga pengendalian paling ketat."},{"id":"skb98","sub":"Manajemen Operasional","q":"Dalam metode jalur kritis (CPM), jalur kritis adalah rangkaian kegiatan yang …","opts":["Paling murah biayanya","Paling panjang waktunya dan menentukan lama penyelesaian proyek","Paling sedikit kegiatannya","Tidak memiliki ketergantungan","Selalu berada di awal proyek"],"ans":1,"exp":"Jalur kritis adalah jalur terpanjang dalam jaringan proyek; keterlambatan kegiatan di jalur ini menunda penyelesaian proyek secara keseluruhan."},{"id":"skb99","sub":"Manajemen Operasional","q":"Peramalan dengan rata-rata bergerak (moving average) dilakukan dengan cara …","opts":["Mengambil nilai tertinggi dari data masa lalu","Merata-ratakan data sejumlah periode terakhir untuk meramal periode berikutnya","Mengalikan data terakhir dengan faktor tren","Menjumlahkan semua data sejak awal","Mengabaikan data masa lalu"],"ans":1,"exp":"Moving average meramalkan periode berikutnya dari rata-rata n periode terakhir, sehingga menghaluskan fluktuasi acak."},{"id":"skb100","sub":"Manajemen Operasional","q":"Kaizen dalam manajemen operasi berarti …","opts":["Perubahan besar sekali waktu oleh pimpinan","Perbaikan terus-menerus dalam langkah-langkah kecil yang melibatkan semua karyawan","Pengurangan karyawan secara massal","Pemindahan pabrik ke lokasi baru","Penggantian seluruh mesin sekaligus"],"ans":1,"exp":"Kaizen adalah filosofi perbaikan berkelanjutan bertahap yang melibatkan seluruh karyawan, bukan hanya perubahan besar sesekali."},{"id":"skb101","sub":"Manajemen Operasional","q":"Biaya mutu yang timbul karena produk cacat sudah sampai ke tangan pelanggan, seperti biaya garansi dan pengembalian, disebut biaya …","opts":["Pencegahan","Penilaian (appraisal)","Kegagalan internal","Kegagalan eksternal","Penyimpanan"],"ans":3,"exp":"Biaya kegagalan eksternal muncul setelah produk diterima pelanggan; kegagalan internal ditemukan sebelum produk dikirim, misalnya pengerjaan ulang dan scrap."},{"id":"skb102","sub":"Perilaku Organisasi","q":"Tiga komponen sikap (attitude) menurut psikologi organisasi adalah komponen kognitif, afektif, dan …","opts":["Fisiologis","Perilaku (behavioral)","Sosial","Ekonomi","Budaya"],"ans":1,"exp":"Sikap terdiri atas keyakinan (kognitif), perasaan (afektif), dan kecenderungan bertindak (perilaku)."},{"id":"skb103","sub":"Perilaku Organisasi","q":"Kecenderungan menilai kegagalan orang lain sebagai akibat sifat pribadinya, sambil mengabaikan faktor situasi, disebut …","opts":["Efek halo","Kesalahan atribusi mendasar (fundamental attribution error)","Persepsi selektif","Stereotip positif","Proyeksi"],"ans":1,"exp":"Fundamental attribution error: melebih-lebihkan faktor internal (sifat) dan meremehkan faktor eksternal (situasi) saat menilai perilaku orang lain."},{"id":"skb104","sub":"Perilaku Organisasi","q":"Menurut teori harapan Vroom, motivasi seseorang ditentukan oleh harapan (expectancy), instrumentalitas, dan …","opts":["Valensi, yaitu nilai imbalan bagi orang tersebut","Keadilan prosedural","Kebutuhan berkuasa","Penguatan negatif","Kematangan bawahan"],"ans":0,"exp":"Motivasi = expectancy (usaha menghasilkan kinerja) × instrumentality (kinerja menghasilkan imbalan) × valence (nilai imbalan bagi individu)."},{"id":"skb105","sub":"Perilaku Organisasi","q":"Menurut teori keadilan Adams, pegawai yang merasa imbalannya lebih kecil dibandingkan kontribusinya relatif terhadap rekan lain akan cenderung …","opts":["Bekerja lebih keras tanpa batas","Mengurangi usaha atau mencari cara memulihkan rasa keadilan","Tidak peduli sama sekali","Menaikkan target kerjanya sendiri","Meminta tugas tambahan"],"ans":1,"exp":"Ketidakadilan yang dirasakan menimbulkan ketegangan; pegawai dapat mengurangi masukan, menuntut imbalan lebih, mengubah pembanding, atau keluar."},{"id":"skb106","sub":"Perilaku Organisasi","q":"Teori penetapan tujuan Locke menyatakan kinerja lebih tinggi apabila tujuan yang ditetapkan …","opts":["Umum dan mudah dicapai","Spesifik dan menantang, disertai umpan balik","Dirahasiakan dari pegawai","Berubah setiap hari","Tanpa batas waktu"],"ans":1,"exp":"Tujuan yang spesifik dan cukup sulit, diterima pegawai, serta disertai umpan balik menghasilkan kinerja lebih tinggi daripada tujuan umum 'berusaha sebaik mungkin'."},{"id":"skb107","sub":"Perilaku Organisasi","q":"Kemalasan sosial (social loafing) adalah kecenderungan seseorang untuk …","opts":["Bekerja lebih keras dalam kelompok besar","Mengurangi usaha ketika bekerja dalam kelompok karena kontribusinya sulit diidentifikasi","Mengambil alih tugas rekan","Menolak bekerja sama","Selalu menjadi pemimpin kelompok"],"ans":1,"exp":"Social loafing muncul bila kontribusi individu tidak terlihat; pencegahannya antara lain memperkecil kelompok dan membuat kontribusi terukur."},{"id":"skb108","sub":"Perilaku Organisasi","q":"Menurut French dan Raven, kekuasaan yang bersumber dari pengetahuan dan keahlian khusus seseorang disebut kekuasaan …","opts":["Legitimasi","Paksaan","Ahli (expert power)","Rujukan (referent power)","Imbalan"],"ans":2,"exp":"Lima basis kekuasaan: legitimasi (jabatan), imbalan, paksaan, ahli (keahlian), dan rujukan (kharisma/keteladanan)."},{"id":"skb109","sub":"Perilaku Organisasi","q":"Dalam model Thomas–Kilmann, gaya menangani konflik yang asertif sekaligus kooperatif dan mencari solusi menang-menang disebut …","opts":["Menghindar (avoiding)","Mengakomodasi (accommodating)","Bersaing (competing)","Berkolaborasi (collaborating)","Berkompromi (compromising)"],"ans":3,"exp":"Kolaborasi tinggi asertivitas dan kooperativitas; bersaing asertif tetapi tidak kooperatif, mengakomodasi sebaliknya, menghindar rendah keduanya."},{"id":"skb110","sub":"Perilaku Organisasi","q":"Menurut Edgar Schein, tingkatan budaya organisasi yang paling dalam dan sulit diamati adalah …","opts":["Artefak","Nilai yang dinyatakan (espoused values)","Asumsi dasar (basic assumptions)","Simbol dan ritual","Struktur organisasi"],"ans":2,"exp":"Tiga level budaya Schein: artefak (tampak), nilai yang dinyatakan, dan asumsi dasar yang tak disadari namun mengarahkan perilaku."},{"id":"skb111","sub":"Perilaku Organisasi","q":"Model perubahan Kurt Lewin terdiri atas tiga tahap, yaitu …","opts":["Merencanakan, melaksanakan, mengevaluasi","Mencairkan (unfreeze), mengubah (change), membekukan kembali (refreeze)","Menganalisis, memutuskan, mengumumkan","Menyiapkan, melatih, mengawasi","Menggagas, menolak, menerima"],"ans":1,"exp":"Unfreeze menyiapkan kesiapan berubah, change menjalankan perilaku baru, refreeze mengukuhkan perubahan menjadi kebiasaan dan sistem."},{"id":"skb112","sub":"Perilaku Organisasi","q":"Salah satu penyebab utama penolakan terhadap perubahan organisasi adalah …","opts":["Perubahan selalu menguntungkan semua pihak","Ketakutan kehilangan status, kebiasaan, atau rasa aman yang sudah ada","Informasi yang terlalu jelas","Dukungan pimpinan yang kuat","Partisipasi pegawai yang tinggi"],"ans":1,"exp":"Penolakan perubahan umumnya bersumber dari ketidakpastian, kebiasaan, kepentingan pribadi, dan kekhawatiran kehilangan sesuatu yang bernilai."},{"id":"skb113","sub":"Perilaku Organisasi","q":"Dalam komunikasi organisasi, gangguan yang menyebabkan pesan diterima berbeda dari yang dimaksud pengirim disebut …","opts":["Umpan balik","Kebisingan (noise)","Saluran","Pengkodean","Dekode"],"ans":1,"exp":"Noise adalah segala gangguan dalam proses komunikasi, baik fisik, psikologis, maupun semantik, yang mendistorsi pesan."},{"id":"skb114","sub":"Perilaku Organisasi","q":"Kekompakan kelompok (group cohesiveness) yang sangat tinggi disertai tekanan untuk sepakat dapat menimbulkan gejala …","opts":["Kemalasan sosial","Pikiran kelompok (groupthink) yang menekan pertimbangan kritis","Konflik fungsional","Kreativitas yang meningkat","Desentralisasi keputusan"],"ans":1,"exp":"Groupthink terjadi ketika keinginan menjaga kekompakan mengalahkan penilaian realistis terhadap alternatif, sehingga keputusan kelompok menjadi buruk."},{"id":"skb115","sub":"Administrasi Publik","q":"Gerakan New Public Management (NPM) menekankan pengelolaan sektor publik yang …","opts":["Semakin birokratis dan berjenjang","Mengadopsi prinsip manajemen swasta seperti efisiensi, orientasi hasil, dan kepuasan pelanggan","Menghapus seluruh peran pemerintah","Berpusat pada aturan prosedural semata","Menolak pengukuran kinerja"],"ans":1,"exp":"NPM mendorong kewirausahaan birokrasi: orientasi hasil, kompetisi, desentralisasi, dan memperlakukan warga sebagai pelanggan."},{"id":"skb116","sub":"Administrasi Publik","q":"Tahapan siklus kebijakan publik yang benar secara umum adalah …","opts":["Evaluasi, perumusan, implementasi, penetapan agenda","Penetapan agenda, perumusan, adopsi, implementasi, evaluasi","Implementasi, adopsi, evaluasi, perumusan","Adopsi, penetapan agenda, evaluasi, implementasi","Perumusan, evaluasi, penetapan agenda, adopsi"],"ans":1,"exp":"Siklus kebijakan: masalah masuk agenda, dirumuskan alternatifnya, diadopsi menjadi kebijakan, diimplementasikan, lalu dievaluasi."},{"id":"skb117","sub":"Administrasi Publik","q":"Istilah birokrat tingkat jalanan (street-level bureaucracy) dari Lipsky merujuk pada …","opts":["Pejabat tertinggi kementerian","Petugas garis depan yang berinteraksi langsung dengan warga dan memiliki diskresi dalam pekerjaannya","Pegawai yang bekerja di luar gedung","Anggota legislatif daerah","Konsultan kebijakan"],"ans":1,"exp":"Contohnya guru, polisi, dan petugas layanan: mereka menerjemahkan kebijakan menjadi keputusan nyata bagi warga dengan diskresi yang cukup besar."},{"id":"skb118","sub":"Administrasi Publik","q":"Pelimpahan sebagian urusan pemerintahan dari pemerintah pusat kepada gubernur sebagai wakil pemerintah pusat disebut …","opts":["Desentralisasi","Dekonsentrasi","Tugas pembantuan","Otonomi khusus","Privatisasi"],"ans":1,"exp":"Dekonsentrasi adalah pelimpahan wewenang pusat kepada pejabat di daerah sebagai wakil pusat; desentralisasi menyerahkan urusan kepada daerah otonom."},{"id":"skb119","sub":"Administrasi Publik","q":"Menurut Richard Musgrave, tiga fungsi kebijakan fiskal pemerintah adalah alokasi, distribusi, dan …","opts":["Produksi","Stabilisasi","Konsumsi","Investasi swasta","Ekspor"],"ans":1,"exp":"Fungsi anggaran: alokasi sumber daya, distribusi pendapatan, dan stabilisasi ekonomi (menjaga pertumbuhan, inflasi, dan pengangguran)."},{"id":"skb120","sub":"Administrasi Publik","q":"Penganggaran berbasis kinerja menekankan keterkaitan antara anggaran dengan …","opts":["Jumlah pegawai","Keluaran (output) dan hasil (outcome) yang dicapai","Besarnya belanja tahun sebelumnya","Kecepatan penyerapan anggaran semata","Jumlah program yang diusulkan"],"ans":1,"exp":"Anggaran berbasis kinerja menilai pendanaan dari hasil yang dihasilkan, bukan sekadar besarnya masukan (input) yang dibelanjakan."},{"id":"skb121","sub":"Administrasi Publik","q":"Layanan pemerintah elektronik yang ditujukan langsung kepada masyarakat umum, misalnya pengurusan KTP secara daring, termasuk kategori …","opts":["G2G (government to government)","G2B (government to business)","G2C (government to citizen)","G2E (government to employee)","B2B (business to business)"],"ans":2,"exp":"G2C = pemerintah ke warga; G2B ke dunia usaha; G2G antarinstansi pemerintah; G2E ke pegawai pemerintah."},{"id":"skb122","sub":"Administrasi Publik","q":"Tiga pilar pemerintahan terbuka (open government) adalah transparansi, partisipasi, dan …","opts":["Sentralisasi","Akuntabilitas","Privatisasi","Deregulasi","Kompetisi"],"ans":1,"exp":"Open government bertumpu pada keterbukaan informasi (transparansi), keterlibatan warga (partisipasi), dan pertanggungjawaban pemerintah (akuntabilitas)."},{"id":"skb123","sub":"Administrasi Publik","q":"Tata kelola kolaboratif (collaborative governance) ditandai oleh …","opts":["Keputusan sepihak pemerintah tanpa melibatkan pihak lain","Forum bersama pemerintah dan pemangku kepentingan nonpemerintah untuk mengambil keputusan konsensus","Penyerahan seluruh urusan kepada swasta","Penghapusan peran masyarakat","Kompetisi antardaerah"],"ans":1,"exp":"Menurut Ansell & Gash, collaborative governance adalah pengaturan di mana lembaga publik melibatkan pemangku kepentingan nonnegara dalam pengambilan keputusan bersama secara formal dan konsensus."},{"id":"skb124","sub":"Administrasi Publik","q":"Analisis dampak regulasi (Regulatory Impact Analysis) dilakukan untuk …","opts":["Menambah jumlah peraturan","Menilai biaya, manfaat, dan dampak suatu rancangan regulasi sebelum ditetapkan","Menghapus seluruh perizinan","Menentukan gaji pejabat","Menghitung penerimaan pajak"],"ans":1,"exp":"RIA memastikan regulasi yang dibuat memang diperlukan, manfaatnya melebihi biayanya, dan alternatif nonregulasi telah dipertimbangkan."},{"id":"skb125","sub":"Administrasi Publik","q":"Pernyataan janji penyelenggara pelayanan publik kepada masyarakat mengenai kesanggupan memberikan pelayanan sesuai standar disebut …","opts":["Standar operasional prosedur","Maklumat pelayanan","Piagam pelanggan swasta","Berita acara pelayanan","Nota kesepahaman"],"ans":1,"exp":"Maklumat pelayanan adalah pernyataan kesanggupan penyelenggara untuk melaksanakan pelayanan sesuai standar pelayanan yang telah ditetapkan."},{"id":"skb126","sub":"Administrasi Publik","q":"Lembaga negara yang bertugas mengawasi penyelenggaraan pelayanan publik dan menangani laporan dugaan maladministrasi adalah …","opts":["Komisi Pemberantasan Korupsi","Ombudsman Republik Indonesia","Badan Pemeriksa Keuangan","Komisi Aparatur Sipil Negara","Lembaga Administrasi Negara"],"ans":1,"exp":"Ombudsman RI mengawasi pelayanan publik dan memeriksa laporan maladministrasi, seperti penyalahgunaan wewenang, kelalaian, dan pengabaian kewajiban hukum."},{"id":"skb127","sub":"Administrasi Publik","q":"Berikut ini yang termasuk nilai dasar ASN BerAKHLAK adalah …","opts":["Individualis","Kompeten dan kolaboratif","Kompetitif antarpegawai","Konservatif","Eksklusif"],"ans":1,"exp":"BerAKHLAK = Berorientasi pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif."},{"id":"skb128","sub":"Administrasi Publik","q":"Evaluasi kebijakan yang dilakukan selama program berjalan untuk memperbaiki pelaksanaannya disebut evaluasi …","opts":["Sumatif","Formatif","Eksternal","Dampak jangka panjang","Akhir"],"ans":1,"exp":"Evaluasi formatif dilakukan saat program berjalan demi perbaikan; evaluasi sumatif menilai hasil akhir program untuk keputusan kelanjutannya."},{"id":"skb129","sub":"Administrasi Publik","q":"Diskresi pejabat pemerintahan pada dasarnya digunakan untuk …","opts":["Mengabaikan peraturan demi kepentingan pribadi","Mengatasi persoalan konkret ketika peraturan memberi pilihan, belum mengatur, atau tidak jelas, demi kepentingan umum","Menambah pungutan di luar ketentuan","Menghindari pertanggungjawaban","Mengganti undang-undang"],"ans":1,"exp":"Diskresi adalah keputusan/tindakan pejabat untuk mengatasi persoalan konkret dalam penyelenggaraan pemerintahan, tetap dalam batas kewenangan dan tidak bertentangan dengan peraturan."},{"id":"skb130","sub":"Administrasi Publik","q":"Pelayanan terpadu satu pintu (PTSP) bertujuan utama untuk …","opts":["Menambah tahapan perizinan","Menyederhanakan dan mempercepat perizinan melalui satu tempat/loket terpadu","Memindahkan semua layanan ke swasta","Menghapus standar pelayanan","Membatasi akses masyarakat"],"ans":1,"exp":"PTSP mengintegrasikan proses perizinan dan nonperizinan dalam satu pintu agar lebih cepat, mudah, transparan, dan pasti."}];
+      var TOPICS = [
+        ["Manajemen Umum", 20],
+        ["Manajemen SDM", 20],
+        ["Manajemen Keuangan", 20],
+        ["Manajemen Pemasaran", 17],
+        ["Manajemen Operasional", 17],
+        ["Perilaku Organisasi", 17],
+        ["Administrasi Publik", 19]
+      ];
+      var QUOTAS = [
+        ["Manajemen Umum", 16],
+        ["Manajemen SDM", 16],
+        ["Manajemen Keuangan", 16],
+        ["Manajemen Pemasaran", 13],
+        ["Manajemen Operasional", 13],
+        ["Perilaku Organisasi", 13],
+        ["Administrasi Publik", 13]
+      ];
+      var LETTERS = ["A", "B", "C", "D", "E"];
+      var SIM_TIME_SEC = 90 * 60;
+
+      var app = document.getElementById("app");
+      var sessionResults = []; // hasil selama halaman ini dibuka
+      var exam = null;
+      var timerId = null;
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function fmtDuration(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        if (m >= 60) return Math.floor(m / 60) + "j " + (m % 60) + "m";
+        return m > 0 ? m + "m " + String(s).padStart(2, "0") + "d" : s + "d";
+      }
+      function fmtClock(sec) {
+        sec = Math.max(0, sec);
+        return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      }
+      function fmtTime(d) {
+        return d.toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      }
+      function icon(path, size) {
+        size = size || 20;
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+      }
+      var ICONS = {
+        timer: icon('<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>', 26),
+        play: icon('<polygon points="6 3 20 12 6 21 6 3"/>'),
+        book: icon('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="m9 10 2 2 4-4"/>', 22),
+        briefcase: icon('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>', 18),
+        landmark: icon('<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>'),
+        history: icon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'),
+        trophy: icon('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>', 16),
+        chevR: icon('<path d="m9 18 6-6-6-6"/>'),
+        chevL: icon('<path d="m15 18-6-6 6-6"/>', 18),
+        x: icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+        clock: icon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 18),
+        grid: icon('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>'),
+        flag: icon('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>', 18),
+        check: icon('<path d="M20 6 9 17l-5-5"/>'),
+        checkSm: icon('<path d="M20 6 9 17l-5-5"/>', 16),
+        listChecks: icon('<path d="M3 17l2 2 4-4"/><path d="M3 7l2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>', 18)
+      };
+
+      /* ================= HOME ================= */
+      function renderHome() {
+        stopTimer();
+        exam = null;
+        var sims = sessionResults.filter(function (r) { return r.mode === "simulasi"; });
+        var latihans = sessionResults.filter(function (r) { return r.mode === "latihan"; });
+        var best = sims.length ? Math.max.apply(null, sims.map(function (r) { return r.total; })) : null;
+
+        var stats = "";
+        if (sessionResults.length) {
+          stats = '<div class="session-stats">' +
+            (best !== null ? '<span>' + ICONS.trophy + ' Skor simulasi terbaik <strong class="mono" style="color:var(--text)">' + best + "/500</strong></span>" : "") +
+            "<span>" + sims.length + "&times; simulasi &middot; " + latihans.length + "&times; latihan</span>" +
+            "</div>";
+        }
+
+        var history = "";
+        if (!sessionResults.length) {
+          history = '<p class="empty">Belum ada hasil. Mulai dari latihan 10 soal atau langsung simulasi 100 soal di atas.</p>';
+        } else {
+          history = '<div class="history-list">' + sessionResults.map(function (r, i) {
+            var label = r.mode === "simulasi" ? "Simulasi SKB Manajemen" : "Latihan SKB Manajemen";
+            return '<button type="button" class="history-item" data-result="' + i + '" aria-label="Lihat hasil ' + label + " " + esc(fmtTime(r.when)) + '">' +
+              '<span class="history-score mono">' + r.total + "<small>/" + r.maxTotal + "</small></span>" +
+              '<span class="history-meta"><b>' + label + "</b><span>" + esc(fmtTime(r.when)) + " &middot; " + r.questionCount + " soal &middot; " + fmtDuration(r.durationSec) +
+              (r.mode === "simulasi" ? " &middot; benar " + (r.total / 5) + " dari " + r.questionCount : "") + "</span></span>" +
+              '<span class="dim">' + ICONS.chevR + "</span></button>";
+          }).join("") + "</div>";
+        }
+
+        app.innerHTML =
+          '<main class="wrap">' +
+            '<section style="padding-top:1.5rem">' +
+              '<p class="eyebrow">SKB Manajemen &middot; CPNS 2026</p>' +
+              "<h1>Latihan SKB Manajemen</h1>" +
+              '<p class="lead">Khusus SKB Manajemen. Bank ' + BANK.length + " soal dari tujuh materi: " +
+              "simulasi penuh 100 soal dalam 90 menit, atau latihan singkat dengan pembahasan langsung. " +
+              "Benar bernilai 5, salah atau kosong 0, nilai maksimal simulasi 500.</p>" +
+              '<div class="chips" aria-label="Bank soal SKB Manajemen per materi">' +
+                TOPICS.map(function (t) { return '<span class="chip">' + esc(t[0]) + " &middot; " + t[1] + "</span>"; }).join("") +
+              "</div>" + stats +
+            "</section>" +
+
+            '<section class="block card card-accent">' +
+              '<div class="row"><span class="icon-badge">' + ICONS.timer + "</span><div>" +
+                "<h2>Simulasi SKB Manajemen</h2>" +
+                '<p class="sub">100 soal acak dari bank ' + BANK.length + " soal, timer 90 menit, tanpa " +
+                "pembahasan di tengah jalan — seperti format SKB jabatan manajemen yang bukan dominan " +
+                "hitungan. Komposisi materinya tetap tiap simulasi, soalnya yang berganti. Skor dan " +
+                "pembahasan lengkap muncul setelah selesai.</p>" +
+              "</div></div>" +
+              '<p class="notice"><strong>Bukan soal resmi BKN.</strong> Soal-soal ini adalah latihan/rekonstruksi dari ' +
+              "materi SKB Manajemen — BKN tidak merilis soal ujian resminya.</p>" +
+              '<button type="button" class="btn-primary" id="start-sim">' + ICONS.play + "Mulai simulasi SKB 100 soal &middot; 90 menit</button>" +
+            "</section>" +
+
+            '<section class="block">' +
+              '<div class="row" style="align-items:center"><span style="color:var(--accent);display:inline-flex">' + ICONS.book + "</span><h2>Latihan SKB Manajemen</h2></div>" +
+              '<p class="sub">Jawaban langsung dibahas satu per satu. Cocok buat mengasah materi yang masih lemah sebelum simulasi penuh.</p>' +
+              '<div class="btn-row">' +
+                [10, 20, 30].map(function (n) {
+                  return '<button type="button" class="btn-choice" data-latihan="' + n + '">' + ICONS.briefcase + "Latihan " + n + " soal</button>";
+                }).join("") +
+              "</div>" +
+            "</section>" +
+
+            '<section class="block card materi">' +
+              '<div class="row" style="align-items:center"><span style="color:var(--accent);display:inline-flex">' + ICONS.landmark + '</span><h2 style="font-size:1.125rem">Materi &amp; cara penilaian</h2></div>' +
+              '<div style="margin-top:.75rem">' +
+              "<p><strong>Manajemen Umum</strong> — fungsi dan prinsip manajemen, perencanaan, pengorganisasian, kepemimpinan, dan pengendalian.</p>" +
+              "<p><strong>Manajemen SDM</strong> — perencanaan SDM, rekrutmen dan seleksi, pelatihan, penilaian kinerja, kompensasi, dan hubungan industrial.</p>" +
+              "<p><strong>Manajemen Keuangan</strong> — nilai waktu uang, analisis laporan keuangan, penganggaran modal, modal kerja, dan struktur modal.</p>" +
+              "<p><strong>Manajemen Pemasaran</strong> — segmentasi, targeting, positioning, bauran pemasaran, dan perilaku konsumen.</p>" +
+              "<p><strong>Manajemen Operasional</strong> — perencanaan produksi, persediaan, manajemen mutu, dan rantai pasok.</p>" +
+              "<p><strong>Perilaku Organisasi</strong> — motivasi, kepemimpinan, budaya dan struktur organisasi, kelompok, dan konflik.</p>" +
+              "<p><strong>Administrasi Publik</strong> — birokrasi, tata kelola pemerintahan, pelayanan publik, dan kebijakan publik.</p>" +
+              '<p class="dim">Simulasi di halaman ini mengikuti format 100 soal dalam 90 menit untuk jabatan yang ' +
+              "materinya bukan dominan hitungan: benar bernilai 5, salah atau kosong 0, nilai " +
+              "maksimal 500. Soal-soalnya latihan/rekonstruksi materi, bukan soal resmi BKN.</p>" +
+              "</div>" +
+            "</section>" +
+
+            '<section class="block">' +
+              '<div class="row" style="align-items:center"><span style="color:var(--accent);display:inline-flex">' + ICONS.history + '</span><h2 style="font-size:1.125rem">Hasil sesi ini</h2></div>' +
+              history +
+            "</section>" +
+          "</main>";
+
+        document.getElementById("start-sim").addEventListener("click", function () { startExam("simulasi", 100); });
+        app.querySelectorAll("[data-latihan]").forEach(function (b) {
+          b.addEventListener("click", function () { startExam("latihan", Number(b.getAttribute("data-latihan"))); });
+        });
+        app.querySelectorAll("[data-result]").forEach(function (b) {
+          b.addEventListener("click", function () { renderResult(sessionResults[Number(b.getAttribute("data-result"))], "semua"); });
+        });
+        window.scrollTo(0, 0);
+      }
+
+      /* ================= EXAM ================= */
+      function pickQuestions(mode, count) {
+        var picked;
+        if (mode === "simulasi") {
+          picked = [];
+          QUOTAS.forEach(function (pair) {
+            var pool = shuffle(BANK.filter(function (q) { return q.sub === pair[0]; }));
+            picked = picked.concat(pool.slice(0, pair[1]));
+          });
+        } else {
+          picked = shuffle(BANK).slice(0, count);
+        }
+        return picked.map(function (q) {
+          var perm = shuffle([0, 1, 2, 3, 4]);
+          return {
+            id: q.id, sub: q.sub, q: q.q, ans: q.ans, exp: q.exp,
+            opts: q.opts, perm: perm,
+            displayOpts: perm.map(function (i) { return q.opts[i]; })
+          };
+        });
+      }
+
+      function startExam(mode, count) {
+        exam = {
+          mode: mode,
+          questions: pickQuestions(mode, count),
+          idx: 0,
+          answers: {},   // id -> indeks pilihan asli
+          flags: {},
+          checked: {},   // id -> true (latihan, sudah dibahas)
+          showNav: false,
+          startedAt: Date.now(),
+          remaining: SIM_TIME_SEC,
+          done: false
+        };
+        renderExam();
+        window.scrollTo(0, 0);
+        if (mode === "simulasi") {
+          stopTimer();
+          timerId = setInterval(function () {
+            if (!exam || exam.done) { stopTimer(); return; }
+            var left = SIM_TIME_SEC - Math.floor((Date.now() - exam.startedAt) / 1000);
+            exam.remaining = Math.max(0, left);
+            var t = document.getElementById("timer");
+            if (t) {
+              t.innerHTML = ICONS.clock + fmtClock(exam.remaining);
+              t.className = "timer mono" + (exam.remaining <= 5 * 60 ? " low" : "");
+              t.setAttribute("aria-label", "Sisa waktu " + fmtClock(exam.remaining));
+            }
+            if (left <= 0) { stopTimer(); finishExam(); }
+          }, 500);
+        }
+      }
+      function stopTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+      }
+      function answeredCount() {
+        return exam.questions.filter(function (q) { return exam.answers[q.id] != null; }).length;
+      }
+      function flagCount() {
+        return exam.questions.filter(function (q) { return exam.flags[q.id]; }).length;
+      }
+
+      function renderExam() {
+        var q = exam.questions[exam.idx];
+        var isSim = exam.mode === "simulasi";
+        var myChoice = exam.answers[q.id] != null ? exam.answers[q.id] : null;
+        var isChecked = !!exam.checked[q.id];
+        var isLast = exam.idx === exam.questions.length - 1;
+
+        var nav = "";
+        if (exam.showNav && isSim) {
+          nav = '<div class="nav-grid">' + TOPICS.map(function (t) {
+            var nums = exam.questions.map(function (x, i) {
+              if (x.sub !== t[0]) return "";
+              var cls = "nav-num" + (i === exam.idx ? " current" : exam.flags[x.id] ? " flagged" : exam.answers[x.id] != null ? " answered" : "");
+              var label = "Ke soal " + (i + 1) + (exam.answers[x.id] != null ? ", sudah dijawab" : "") + (exam.flags[x.id] ? ", ditandai ragu" : "");
+              return '<button type="button" class="' + cls + '" data-goto="' + i + '" aria-label="' + label + '">' + (i + 1) + "</button>";
+            }).join("");
+            return '<div class="nav-group"><h3>' + esc(t[0]) + '</h3><div class="nav-nums">' + nums + "</div></div>";
+          }).join("") + "</div>";
+        }
+
+        var opts = q.displayOpts.map(function (opt, displayIdx) {
+          var original = q.perm[displayIdx];
+          var selected = myChoice !== null && myChoice === original;
+          var cls = "opt";
+          if (selected && !isChecked) cls += " selected";
+          if (isChecked && selected) cls += (myChoice === q.ans ? " correct" : " wrong");
+          var mark = "";
+          if (isChecked && selected) {
+            mark = myChoice === q.ans
+              ? '<span class="opt-mark">' + ICONS.check + "</span>"
+              : '<span class="opt-score mono">+0</span>';
+          }
+          return '<button type="button" class="' + cls + '" data-opt="' + displayIdx + '" aria-pressed="' + selected + '">' +
+            '<span class="opt-letter">' + LETTERS[displayIdx] + "</span>" +
+            '<span class="opt-text">' + esc(opt) + "</span>" + mark + "</button>";
+        }).join("");
+
+        var feedback = "";
+        if (!isSim && isChecked) {
+          var ok = myChoice === q.ans;
+          feedback = '<div class="feedback ' + (ok ? "ok" : "no") + '"><b>' +
+            (ok ? "Benar — nilai 5" : "Belum tepat — nilai 0") + "</b><p>" + esc(q.exp) + "</p></div>";
+        }
+
+        app.innerHTML =
+          '<main class="wrap">' +
+            '<div class="exam-head"><div class="exam-head-row">' +
+              '<button type="button" class="icon-btn" id="exit-btn" aria-label="Keluar dari ujian">' + ICONS.x + "</button>" +
+              '<div class="exam-title"><b>' + (isSim ? "Simulasi SKB Manajemen" : "Latihan SKB Manajemen") + "</b>" +
+              "<span>Soal " + (exam.idx + 1) + " dari " + exam.questions.length + " &middot; terjawab " + answeredCount() + "</span></div>" +
+              (isSim ? '<div id="timer" class="timer mono' + (exam.remaining <= 5 * 60 ? " low" : "") + '" aria-label="Sisa waktu ' + fmtClock(exam.remaining) + '">' + ICONS.clock + fmtClock(exam.remaining) + "</div>" : "") +
+              (isSim ? '<button type="button" class="icon-btn" id="nav-btn" aria-label="Daftar nomor soal" aria-expanded="' + exam.showNav + '">' + ICONS.grid + "</button>" : "") +
+            "</div>" +
+            '<div class="progress"><div style="width:' + ((exam.idx + 1) / exam.questions.length) * 100 + '%"></div></div>' +
+            nav +
+            "</div>" +
+
+            '<p class="notice" style="margin-top:.5rem;font-weight:600">Soal latihan/rekonstruksi materi SKB Manajemen — bukan soal resmi BKN.</p>' +
+
+            '<section class="card" style="margin-top:.5rem">' +
+              '<div class="q-meta"><span class="q-tag">SKB</span><span class="q-sub">' + esc(q.sub) + "</span>" +
+              '<span class="q-count mono">' + (exam.idx + 1) + "/" + exam.questions.length + "</span></div>" +
+              '<p class="q-text">' + esc(q.q) + "</p>" +
+              '<div class="opts">' + opts + "</div>" + feedback +
+            "</section>" +
+
+            '<div class="exam-nav">' +
+              '<button type="button" class="btn-nav" id="prev-btn"' + (exam.idx === 0 ? " disabled" : "") + ">" + ICONS.chevL + "Sebelumnya</button>" +
+              (isSim ? '<button type="button" class="btn-flag' + (exam.flags[q.id] ? " on" : "") + '" id="flag-btn" aria-pressed="' + !!exam.flags[q.id] + '">' + ICONS.flag + "Ragu</button>" : "") +
+              (!isLast
+                ? '<button type="button" class="btn-nav btn-next" id="next-btn">Berikutnya' + ICONS.chevR + "</button>"
+                : '<button type="button" class="btn-nav btn-finish" id="finish-btn">' + ICONS.listChecks + "Selesai &amp; nilai</button>") +
+            "</div>" +
+            (isSim && !isLast ? '<button type="button" class="btn-finish-now" id="finish-now-btn">Selesai &amp; nilai sekarang</button>' : "") +
+          "</main>" +
+          '<div id="modal-slot"></div>';
+
+        document.getElementById("exit-btn").addEventListener("click", confirmExit);
+        var navBtn = document.getElementById("nav-btn");
+        if (navBtn) navBtn.addEventListener("click", function () { exam.showNav = !exam.showNav; renderExam(); });
+        app.querySelectorAll("[data-goto]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            exam.idx = Number(b.getAttribute("data-goto"));
+            exam.showNav = false;
+            renderExam();
+            window.scrollTo(0, 0);
+          });
+        });
+        app.querySelectorAll("[data-opt]").forEach(function (b) {
+          b.addEventListener("click", function () { pick(Number(b.getAttribute("data-opt"))); });
+        });
+        document.getElementById("prev-btn").addEventListener("click", function () {
+          exam.idx = Math.max(0, exam.idx - 1); renderExam(); window.scrollTo(0, 0);
+        });
+        var nextBtn = document.getElementById("next-btn");
+        if (nextBtn) nextBtn.addEventListener("click", function () {
+          exam.idx = Math.min(exam.questions.length - 1, exam.idx + 1); renderExam(); window.scrollTo(0, 0);
+        });
+        var flagBtn = document.getElementById("flag-btn");
+        if (flagBtn) flagBtn.addEventListener("click", function () {
+          var id = exam.questions[exam.idx].id;
+          exam.flags[id] = !exam.flags[id];
+          renderExam();
+        });
+        var finishBtn = document.getElementById("finish-btn");
+        if (finishBtn) finishBtn.addEventListener("click", function () {
+          if (exam.mode === "simulasi") confirmSubmit(); else finishExam();
+        });
+        var finishNow = document.getElementById("finish-now-btn");
+        if (finishNow) finishNow.addEventListener("click", confirmSubmit);
+      }
+
+      function pick(displayIdx) {
+        var q = exam.questions[exam.idx];
+        if (exam.mode === "latihan" && exam.checked[q.id]) return;
+        exam.answers[q.id] = q.perm[displayIdx];
+        if (exam.mode === "latihan") exam.checked[q.id] = true;
+        renderExam();
+      }
+
+      function showModal(html) {
+        var slot = document.getElementById("modal-slot");
+        slot.innerHTML = '<div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">' + html + "</div></div>";
+        document.getElementById("modal-backdrop").addEventListener("click", function (e) {
+          if (e.target === e.currentTarget) closeModal();
+        });
+      }
+      function closeModal() {
+        var slot = document.getElementById("modal-slot");
+        if (slot) slot.innerHTML = "";
+      }
+      function confirmSubmit() {
+        var answered = answeredCount(), total = exam.questions.length, flags = flagCount();
+        showModal(
+          "<h2>Selesaikan simulasi SKB?</h2>" +
+          "<p>Terjawab " + answered + " dari " + total + " soal" +
+          (answered < total ? " — " + (total - answered) + " soal masih kosong dan bernilai 0" : "") +
+          (flags > 0 ? ", " + flags + " soal ditandai ragu" : "") +
+          ". Sisa waktu " + fmtClock(exam.remaining) + ".</p>" +
+          '<div class="modal-actions">' +
+            '<button type="button" class="btn-soft" id="modal-cancel">Lanjut mengerjakan</button>' +
+            '<button type="button" class="btn-green" id="modal-ok">Ya, nilai sekarang</button>' +
+          "</div>"
+        );
+        document.getElementById("modal-cancel").addEventListener("click", closeModal);
+        document.getElementById("modal-ok").addEventListener("click", function () { closeModal(); finishExam(); });
+      }
+      function confirmExit() {
+        showModal(
+          "<h2>Keluar tanpa menilai?</h2>" +
+          "<p>Jawaban yang sudah kamu isi (" + answeredCount() + " soal) tidak akan dinilai.</p>" +
+          '<div class="modal-actions">' +
+            '<button type="button" class="btn-soft" id="modal-cancel">Tetap di sini</button>' +
+            '<button type="button" class="btn-red" id="modal-ok">Keluar</button>' +
+          "</div>"
+        );
+        document.getElementById("modal-cancel").addEventListener("click", closeModal);
+        document.getElementById("modal-ok").addEventListener("click", function () { renderHome(); });
+      }
+
+      function finishExam() {
+        if (!exam || exam.done) return;
+        exam.done = true;
+        stopTimer();
+        var durationSec = exam.mode === "simulasi"
+          ? Math.min(SIM_TIME_SEC, Math.round((Date.now() - exam.startedAt) / 1000))
+          : Math.round((Date.now() - exam.startedAt) / 1000);
+        var review = exam.questions.map(function (q) {
+          var choice = exam.answers[q.id] != null ? exam.answers[q.id] : null;
+          return {
+            id: q.id, sub: q.sub, q: q.q, opts: q.opts, ans: q.ans,
+            choice: choice, score: choice === q.ans ? 5 : 0, exp: q.exp
+          };
+        });
+        var total = review.reduce(function (s, r) { return s + r.score; }, 0);
+        var result = {
+          mode: exam.mode,
+          total: total,
+          maxTotal: review.length * 5,
+          questionCount: review.length,
+          answeredCount: review.filter(function (r) { return r.choice !== null; }).length,
+          durationSec: durationSec,
+          when: new Date(),
+          review: review
+        };
+        sessionResults.unshift(result);
+        exam = null;
+        renderResult(result, "semua");
+      }
+
+      /* ================= RESULT ================= */
+      function renderResult(result, filter) {
+        var isSim = result.mode === "simulasi";
+        var review = result.review;
+        var filtered = review.filter(function (r) {
+          if (filter === "kurang") return r.score < 5;
+          if (filter === "kosong") return r.choice === null;
+          return true;
+        });
+
+        var breakdown = TOPICS.map(function (t) {
+          var rows = review.filter(function (r) { return r.sub === t[0]; });
+          if (!rows.length) return "";
+          var benar = rows.filter(function (r) { return r.score === 5; }).length;
+          return '<div class="topic-row"><span>' + esc(t[0]) + '</span><span class="mono"><strong>' + benar + "</strong>/" + rows.length + " benar</span></div>";
+        }).join("");
+
+        var list = filtered.length === 0
+          ? '<p class="all-good">Tidak ada soal di kategori ini. Kerja bagus!</p>'
+          : filtered.map(function (r) {
+              var n = review.indexOf(r) + 1;
+              var badgeCls = r.score === 5 ? "ok" : r.choice === null ? "empty-b" : "no";
+              var badgeTxt = r.choice === null ? "kosong" : "+" + r.score;
+              var optsHtml = r.opts.map(function (opt, i) {
+                var isAns = i === r.ans, isMine = i === r.choice;
+                var cls = "review-opt" + (isAns ? " is-ans" : isMine ? " is-mine" : "");
+                return '<div class="' + cls + '"><span class="letter">' + LETTERS[i] + ".</span>" +
+                  "<span style=\"flex:1\">" + esc(opt) + "</span>" +
+                  (isMine ? '<span class="mine">jawabanmu</span>' : "") +
+                  (isAns ? '<span class="check">' + ICONS.checkSm + "</span>" : "") + "</div>";
+              }).join("");
+              return '<details class="review"><summary><span class="review-sum">' +
+                '<span class="badge ' + badgeCls + '">' + badgeTxt + "</span>" +
+                '<span class="review-q"><span class="dim">' + n + ". SKB &middot; " + esc(r.sub) + " — </span>" + esc(r.q) + "</span>" +
+                "</span></summary>" +
+                '<div class="review-opts">' + optsHtml +
+                '<p class="exp"><strong>Pembahasan:</strong> ' + esc(r.exp) + "</p></div></details>";
+            }).join("");
+
+        app.innerHTML =
+          '<main class="wrap">' +
+            '<section class="result-head">' +
+              '<p class="eyebrow">' + (isSim ? "Hasil simulasi SKB Manajemen" : "Hasil latihan SKB Manajemen") +
+              " &middot; " + esc(fmtTime(result.when)) + " &middot; " + fmtDuration(result.durationSec) + "</p>" +
+              '<div class="result-score mono">' + result.total + "<small>/" + result.maxTotal + "</small></div>" +
+              '<p class="sub" style="margin-top:.75rem">Benar ' + (result.total / 5) + " dari " + result.questionCount +
+              " soal &middot; terjawab " + result.answeredCount + "</p>" +
+              '<p class="notice result-note" style="font-weight:600">Soal latihan/rekonstruksi materi SKB Manajemen — bukan soal resmi BKN.</p>' +
+            "</section>" +
+            '<button type="button" class="btn-primary" id="back-home" style="margin-top:1.25rem">Kembali &amp; latihan lagi</button>' +
+            '<section class="block"><h2 style="font-size:1.125rem">Benar per materi</h2>' +
+              '<div class="topic-breakdown">' + breakdown + "</div></section>" +
+            '<section class="block"><h2 style="font-size:1.125rem">Pembahasan soal</h2>' +
+              '<div class="filters" role="group" aria-label="Saring pembahasan">' +
+                [["semua", "Semua (" + review.length + ")"],
+                 ["kurang", "Belum maksimal (" + review.filter(function (r) { return r.score < 5; }).length + ")"],
+                 ["kosong", "Kosong (" + review.filter(function (r) { return r.choice === null; }).length + ")"]]
+                .map(function (pair) {
+                  return '<button type="button" class="filter-btn' + (filter === pair[0] ? " on" : "") +
+                    '" data-filter="' + pair[0] + '" aria-pressed="' + (filter === pair[0]) + '">' + pair[1] + "</button>";
+                }).join("") +
+              "</div>" +
+              '<div class="review-list">' + list + "</div>" +
+            "</section>" +
+          "</main>";
+
+        document.getElementById("back-home").addEventListener("click", renderHome);
+        app.querySelectorAll("[data-filter]").forEach(function (b) {
+          b.addEventListener("click", function () { renderResult(result, b.getAttribute("data-filter")); });
+        });
+        window.scrollTo(0, 0);
+      }
+
+      renderHome();
+    </script>
+  </body>
+</html>
